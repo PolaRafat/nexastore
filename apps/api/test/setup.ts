@@ -24,3 +24,11 @@ process.env.REVIEW_RATE_LIMIT_MAX = '10000';
 process.env.UPLOAD_DIR = '/tmp/nexastore-test-uploads';
 process.env.MAX_UPLOAD_MB = '5';
 process.env.PUBLIC_ASSET_BASE_URL = '';
+// Orders: no delivery fee, a 30 minute hold, and the shop's own timezone for the
+// date in an order number. Card payments are off unless a test supplies a gateway.
+process.env.SHIPPING_FLAT_FEE = '0';
+process.env.ORDER_HOLD_MINUTES = '30';
+process.env.STOREFRONT_URL = 'http://localhost:5173';
+process.env.STORE_TIMEZONE = 'Africa/Cairo';
+process.env.STRIPE_SECRET_KEY = '';
+process.env.STRIPE_WEBHOOK_SECRET = '';

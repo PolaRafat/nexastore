@@ -2,14 +2,20 @@ import request from 'supertest';
 import { buildApp } from '../../src/app.js';
 import { loadConfig, type Config } from '../../src/config/env.js';
 import { prisma } from './db.js';
+import type { PaymentGateways } from '../../src/shared/payments/gateways.js';
 
 /**
  * Builds a real app (real middleware, real database) with the test environment.
  * `overrides` lets a single test change one setting, e.g. a tight rate limit.
+ * `dependencies` lets a test swap the card gateway for a fake, which is how the
+ * whole payment flow runs without a Stripe account.
  */
-export function createTestApp(overrides: Record<string, string> = {}) {
+export function createTestApp(
+  overrides: Record<string, string> = {},
+  dependencies: { gateways?: PaymentGateways } = {},
+) {
   const config: Config = loadConfig({ ...process.env, ...overrides });
-  const application = buildApp(config, { prisma });
+  const application = buildApp(config, { prisma, gateways: dependencies.gateways });
   return { ...application, config, api: request(application.app) };
 }
 

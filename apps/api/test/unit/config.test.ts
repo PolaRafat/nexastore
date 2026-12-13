@@ -31,6 +31,68 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...valid, JWT_ACCESS_SECRET: 'too-short' })).toThrowError(ConfigError);
   });
 
+  it('reads the order and payment settings, with safe defaults', () => {
+    const config = loadConfig({ ...valid });
+    expect(config.shippingFlatFee).toBe('0');
+    expect(config.orderHoldMinutes).toBe(30);
+    expect(config.storeTimezone).toBe('Africa/Cairo');
+    expect(config.storefrontUrl).toBe('http://localhost:5173');
+    expect(config.stripeConfigured).toBe(false);
+    expect(config.stripeSecretKey).toBe('');
+  });
+
+  it('accepts a test-mode Stripe key pair and says card payments are on', () => {
+    const config = loadConfig({
+      ...valid,
+      STRIPE_SECRET_KEY: 'sk_test_1234567890',
+      STRIPE_WEBHOOK_SECRET: 'whsec_1234567890',
+    });
+    expect(config.stripeConfigured).toBe(true);
+  });
+
+  it('refuses half a Stripe configuration', () => {
+    expect(() => loadConfig({ ...valid, STRIPE_SECRET_KEY: 'sk_test_1234567890' })).toThrowError(
+      /both STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET/,
+    );
+    expect(() => loadConfig({ ...valid, STRIPE_WEBHOOK_SECRET: 'whsec_1234567890' })).toThrowError(
+      ConfigError,
+    );
+  });
+
+  it('refuses a key that is not a Stripe secret key', () => {
+    expect(() =>
+      loadConfig({
+        ...valid,
+        STRIPE_SECRET_KEY: 'pk_test_1234567890',
+        STRIPE_WEBHOOK_SECRET: 'whsec_1234567890',
+      }),
+    ).toThrowError(/secret key/);
+  });
+
+  it('refuses a live Stripe key outside production', () => {
+    expect(() =>
+      loadConfig({
+        ...valid,
+        STRIPE_SECRET_KEY: 'sk_live_1234567890',
+        STRIPE_WEBHOOK_SECRET: 'whsec_1234567890',
+      }),
+    ).toThrowError(/live Stripe key/);
+
+    expect(() =>
+      loadConfig({
+        ...valid,
+        NODE_ENV: 'production',
+        STRIPE_SECRET_KEY: 'sk_live_1234567890',
+        STRIPE_WEBHOOK_SECRET: 'whsec_1234567890',
+      }),
+    ).not.toThrow();
+  });
+
+  it('refuses a delivery fee that is not a plain amount', () => {
+    expect(() => loadConfig({ ...valid, SHIPPING_FLAT_FEE: 'free' })).toThrowError(ConfigError);
+    expect(loadConfig({ ...valid, SHIPPING_FLAT_FEE: '49.90' }).shippingFlatFee).toBe('49.90');
+  });
+
   it('refuses the example secret and an insecure cookie in production', () => {
     expect(() =>
       loadConfig({
