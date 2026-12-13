@@ -234,6 +234,12 @@ model Product {
   ratingAvg   Decimal      @default(0) @db.Decimal(3, 2)
   reviewCount Int          @default(0)
   unitsSold   Int          @default(0)
+  /// Cheapest and dearest *effective* price across the active variants (the sale
+  /// price when there is one). Kept on the product so the storefront can sort and
+  /// filter by price against an index instead of a join, and refreshed in the
+  /// same transaction as every variant write.
+  minPrice    Decimal      @default(0) @db.Decimal(12, 2)
+  maxPrice    Decimal      @default(0) @db.Decimal(12, 2)
   version     Int          @default(0)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
@@ -253,13 +259,18 @@ model Product {
   @@index([brandId, status])
   @@index([status, ratingAvg])
   @@index([status, unitsSold])
+  @@index([status, minPrice])
+  @@index([status, isFeatured])
 }
 
 model ProductImage {
   id                 String   @id @default(uuid()) @db.Uuid
   productId          String   @db.Uuid
-  cloudinaryPublicId String   @unique
-  secureUrl          String
+  /// Where the file lives: "products/<productId>/<name>.<ext>" on local disk now,
+  /// and the Cloudinary public id once uploads move there (same interface).
+  storageKey         String   @unique
+  /// What the browser requests, e.g. "/uploads/products/<productId>/<name>.webp".
+  url                String
   alt                String
   position           Int      @default(0)
   width              Int

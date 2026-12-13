@@ -8,13 +8,24 @@
  * product has options (colour, size) and one variant per combination, each with
  * its own price and stock. Passwords are printed once, or taken from
  * SEED_ADMIN_PASSWORD / SEED_CUSTOMER_PASSWORD.
+ *
+ * Product images come from prisma/seed-images: the seed copies each file into
+ * the upload folder and points the row at it, so the catalog looks like a shop
+ * before anyone has uploaded anything. They are plain placeholders, not photos.
  */
 import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { copyFile, mkdir } from 'node:fs/promises';
+import path from 'node:path';
 import bcrypt from 'bcrypt';
 import { PrismaClient, ProductState, Role } from '@prisma/client';
 
 const prisma = new PrismaClient();
 const bcryptCost = Number(process.env.BCRYPT_COST ?? 12);
+
+// Same place the API serves uploads from, so a seeded image is a normal image.
+const uploadDir = path.resolve(process.env.UPLOAD_DIR ?? 'uploads');
+const seedImagesDir = path.join(import.meta.dirname, 'seed-images');
 
 type SeedOption = { name: string; values: string[] };
 
@@ -97,6 +108,50 @@ const products: SeedProduct[] = [
     options: [{ name: 'اللون', values: ['بيج', 'أسود', 'زيتي'] }],
   },
 ];
+
+/**
+ * The product row carries the price range of its active variants (the migration
+ * documents why). The seed writes variants directly, so it has to refresh it.
+ */
+async function refreshPriceRange(productId: string): Promise<void> {
+  await prisma.$executeRaw`
+    UPDATE "Product" p
+    SET "minPrice" = COALESCE(price_range.min, 0),
+        "maxPrice" = COALESCE(price_range.max, 0)
+    FROM (
+      SELECT MIN(COALESCE("salePrice", "price")) AS min,
+             MAX(COALESCE("salePrice", "price")) AS max
+      FROM "ProductVariant"
+      WHERE "productId" = ${productId}::uuid AND "isActive" = true
+    ) AS price_range
+    WHERE p."id" = ${productId}::uuid
+  `;
+}
+
+/** Copies the placeholder for this product into the upload folder and links it. */
+async function upsertSeedImage(productId: string, slug: string, name: string): Promise<void> {
+  const source = path.join(seedImagesDir, `${slug}.png`);
+  if (!existsSync(source)) return;
+
+  const storageKey = `products/seed/${slug}.png`;
+  const target = path.join(uploadDir, storageKey);
+  await mkdir(path.dirname(target), { recursive: true });
+  await copyFile(source, target);
+
+  await prisma.productImage.upsert({
+    where: { storageKey },
+    update: { url: `/uploads/${storageKey}`, alt: name, position: 0 },
+    create: {
+      productId,
+      storageKey,
+      url: `/uploads/${storageKey}`,
+      alt: name,
+      position: 0,
+      width: 800,
+      height: 800,
+    },
+  });
+}
 
 /** Deterministic stock so the seed is reproducible. */
 function stockFor(index: number): number {
@@ -200,6 +255,9 @@ async function upsertProduct(product: SeedProduct): Promise<void> {
       data: combination.map((entry) => ({ variantId: variant.id, optionValueId: entry.id })),
     });
   }
+
+  await refreshPriceRange(saved.id);
+  await upsertSeedImage(saved.id, product.slug, product.name);
 
   console.log(`  ${product.name}: ${combinations.length} variants`);
 }

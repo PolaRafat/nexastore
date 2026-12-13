@@ -1,4 +1,8 @@
 node_modules/
+
+# Uploaded product images are local data, not source. The seed images that ship
+# with the repository live under apps/api/prisma/seed-images instead.
+apps/api/uploads/
 dist/
 coverage/
 *.log
