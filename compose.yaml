@@ -1,0 +1,22 @@
+# Local PostgreSQL for development. `docker compose up -d` is all it takes.
+# The credentials here match apps/api/.env.example.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: nexastore-postgres
+    environment:
+      POSTGRES_USER: nexastore
+      POSTGRES_PASSWORD: nexastore
+      POSTGRES_DB: nexastore
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nexastore -d nexastore']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
