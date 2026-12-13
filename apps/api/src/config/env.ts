@@ -49,6 +49,20 @@ const envSchema = z.object({
   // URLs are absolute. Empty means the URLs are relative and the frontend adds
   // its own API origin.
   PUBLIC_ASSET_BASE_URL: z.string().default(''),
+  // Flat delivery fee added to every order, in EGP. Zero means delivery is free.
+  SHIPPING_FLAT_FEE: z
+    .string()
+    .regex(/^\d{1,7}(\.\d{1,2})?$/, 'Use a plain amount with up to two decimals, e.g. 50 or 49.90.')
+    .default('0'),
+  // How long an unpaid card order keeps its stock reserved before it is cancelled.
+  ORDER_HOLD_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
+  // The storefront's own address, used for the URLs Stripe sends the shopper back to.
+  STOREFRONT_URL: z.string().url().default('http://localhost:5173'),
+  // The timezone order numbers are dated in, so "today's orders" means the shop's today.
+  STORE_TIMEZONE: z.string().min(1).default('Africa/Cairo'),
+  // Card payments. Both empty means Stripe is not set up: cash on delivery still works.
+  STRIPE_SECRET_KEY: z.string().default(''),
+  STRIPE_WEBHOOK_SECRET: z.string().default(''),
 });
 
 export type LogLevel = z.infer<typeof envSchema>['LOG_LEVEL'];
@@ -77,6 +91,13 @@ export type Config = {
   reviewsRequireModeration: boolean;
   reviewRateLimitMax: number;
   publicAssetBaseUrl: string;
+  shippingFlatFee: string;
+  orderHoldMinutes: number;
+  storefrontUrl: string;
+  storeTimezone: string;
+  stripeSecretKey: string;
+  stripeWebhookSecret: string;
+  stripeConfigured: boolean;
 };
 
 export class ConfigError extends Error {
@@ -111,6 +132,29 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     }
   }
 
+  // Stripe is either fully configured or absent. Half of it is a mistake that would
+  // only show up when a shopper tries to pay, so it is refused at startup instead.
+  const stripeSecretKey = env.STRIPE_SECRET_KEY.trim();
+  const stripeWebhookSecret = env.STRIPE_WEBHOOK_SECRET.trim();
+
+  if (Boolean(stripeSecretKey) !== Boolean(stripeWebhookSecret)) {
+    throw new ConfigError(
+      'Set both STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET, or neither. With neither, card payments are off and cash on delivery still works.',
+    );
+  }
+
+  if (stripeSecretKey && !/^sk_(test|live)_/.test(stripeSecretKey)) {
+    throw new ConfigError(
+      'STRIPE_SECRET_KEY must be a Stripe secret key (it starts with sk_test_ or sk_live_).',
+    );
+  }
+
+  if (stripeSecretKey.startsWith('sk_live_') && env.NODE_ENV !== 'production') {
+    throw new ConfigError(
+      'A live Stripe key is only accepted with NODE_ENV=production. Development and tests use sk_test_ keys.',
+    );
+  }
+
   return {
     nodeEnv: env.NODE_ENV,
     isProduction: env.NODE_ENV === 'production',
@@ -137,5 +181,12 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     reviewsRequireModeration: env.REVIEWS_REQUIRE_MODERATION,
     reviewRateLimitMax: env.REVIEW_RATE_LIMIT_MAX,
     publicAssetBaseUrl: env.PUBLIC_ASSET_BASE_URL.replace(/\/+$/, ''),
+    shippingFlatFee: env.SHIPPING_FLAT_FEE,
+    orderHoldMinutes: env.ORDER_HOLD_MINUTES,
+    storefrontUrl: env.STOREFRONT_URL.replace(/\/+$/, ''),
+    storeTimezone: env.STORE_TIMEZONE,
+    stripeSecretKey,
+    stripeWebhookSecret,
+    stripeConfigured: Boolean(stripeSecretKey),
   };
 }

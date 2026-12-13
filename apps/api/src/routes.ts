@@ -26,6 +26,8 @@ import type { AddressesService } from './modules/addresses/addresses.service.js'
 import { createAddressesRouter } from './modules/addresses/addresses.routes.js';
 import type { ReviewsService } from './modules/reviews/reviews.service.js';
 import { createMyReviewsRouter, createProductReviewsRouter } from './modules/reviews/reviews.routes.js';
+import type { OrdersService } from './modules/orders/orders.service.js';
+import { createOrdersRouter } from './modules/orders/orders.routes.js';
 
 /** Everything under /api/v1. */
 export function createApiRouter(deps: {
@@ -42,6 +44,7 @@ export function createApiRouter(deps: {
   wishlistService: WishlistService;
   addressesService: AddressesService;
   reviewsService: ReviewsService;
+  ordersService: OrdersService;
   imageUpload: ReturnType<typeof createImageUpload>;
   limiters: RateLimiters;
   authenticate: RequestHandler;
@@ -111,6 +114,13 @@ export function createApiRouter(deps: {
     createMyReviewsRouter({ service: deps.reviewsService, authenticate: deps.authenticate }),
   );
 
+  // Checkout and everything after it. Card payments arrive as Stripe webhooks,
+  // which are mounted in app.ts with a raw body parser of their own.
+  router.use(
+    '/orders',
+    createOrdersRouter({ service: deps.ordersService, authenticate: deps.authenticate }),
+  );
+
   // Management: signed-in admins only, checked inside the router.
   router.use(
     '/admin',
@@ -122,6 +132,7 @@ export function createApiRouter(deps: {
       adminProducts: deps.adminProductsService,
       coupons: deps.couponsService,
       reviews: deps.reviewsService,
+      orders: deps.ordersService,
       upload: deps.imageUpload,
     }),
   );

@@ -8,6 +8,7 @@ import type { Config } from './config/env.js';
 import { createLogger } from './shared/logger.js';
 import { createPrismaClient } from './db/prisma.js';
 import { createImageStorage, type ImageStorage } from './shared/storage/image-storage.js';
+import { createPaymentGateways, type PaymentGateways } from './shared/payments/gateways.js';
 import { requestId } from './middleware/request-id.js';
 import { createRequestLogger } from './middleware/request-logger.js';
 import { createRateLimiters } from './middleware/rate-limit.js';
@@ -33,6 +34,8 @@ import { createWishlistService } from './modules/wishlist/wishlist.service.js';
 import { createAddressesService } from './modules/addresses/addresses.service.js';
 import { createReviewsService } from './modules/reviews/reviews.service.js';
 import { createImageUpload } from './modules/admin/image-upload.js';
+import { createOrdersService } from './modules/orders/orders.service.js';
+import { createStripeWebhookHandler } from './modules/orders/payments.routes.js';
 import { createApiRouter } from './routes.js';
 
 export type Application = {
@@ -40,6 +43,7 @@ export type Application = {
   prisma: PrismaClient;
   logger: Logger;
   imageStorage: ImageStorage;
+  gateways: PaymentGateways;
 };
 
 /**
@@ -48,10 +52,17 @@ export type Application = {
  * Every dependency is created here and passed down; nothing reaches for a
  * global, which is what makes the modules testable on their own.
  */
-export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}): Application {
+export function buildApp(
+  config: Config,
+  options: { prisma?: PrismaClient; gateways?: PaymentGateways } = {},
+): Application {
   const logger = createLogger(config);
   const prisma = options.prisma ?? createPrismaClient(config);
   const imageStorage = createImageStorage({ rootDir: config.uploadDir, publicPrefix: '/uploads' });
+  // Card payments behind the same kind of interface as ImageStorage: with no
+  // Stripe keys this is a gateway that refuses and says why, and nothing above it
+  // has to know the difference.
+  const gateways = options.gateways ?? createPaymentGateways(config);
 
   const tokens = createTokenService(config);
   const passwords = createPasswordService(config.bcryptCost);
@@ -74,6 +85,7 @@ export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}
     products: productsService,
   });
   const imageUpload = createImageUpload({ maxBytes: config.maxUploadBytes });
+  const ordersService = createOrdersService({ prisma, config, gateway: gateways.stripe });
 
   const authenticate = createAuthenticate({ prisma, tokens });
   // Same checks, but a request without a token is a guest instead of a 401.
@@ -103,12 +115,20 @@ export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}
       credentials: true,
     }),
   );
-  app.use(express.json({ limit: '100kb' }));
-  app.use(cookieParser());
-
   app.use(requestId);
   app.use(createRequestLogger(logger));
   app.use(limiters.global);
+
+  // Stripe signs the exact bytes it sent, so this one route reads a raw body and is
+  // mounted before the JSON parser. Its signature is the authentication.
+  app.post(
+    '/api/v1/payments/stripe/webhook',
+    express.raw({ type: '*/*', limit: '1mb' }),
+    createStripeWebhookHandler({ service: ordersService }),
+  );
+
+  app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
 
   // Uploaded product images. Served by the API itself while uploads are local
   // files; when they move to Cloudinary these URLs point at the CDN instead.
@@ -134,6 +154,7 @@ export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}
       wishlistService,
       addressesService,
       reviewsService,
+      ordersService,
       imageUpload,
       limiters,
       authenticate,
@@ -145,5 +166,5 @@ export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}
   app.use(notFoundHandler);
   app.use(createErrorHandler(config, logger));
 
-  return { app, prisma, logger, imageStorage };
+  return { app, prisma, logger, imageStorage, gateways };
 }

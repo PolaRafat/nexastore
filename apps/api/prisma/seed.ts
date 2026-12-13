@@ -13,6 +13,9 @@
  * the upload folder and points the row at it, so the catalog looks like a shop
  * before anyone has uploaded anything. They are plain placeholders, not photos.
  */
+// Reads DATABASE_URL from .env, the same way the server does. Without this the
+// seed only works when the variable happens to be exported in the shell.
+import 'dotenv/config';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { copyFile, mkdir } from 'node:fs/promises';
