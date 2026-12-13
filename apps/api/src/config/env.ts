@@ -74,6 +74,19 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
 
   const env = parsed.data;
 
+  // Two mistakes that only hurt in production, so they are refused there and
+  // allowed in development where the example values are convenient.
+  if (env.NODE_ENV === 'production') {
+    if (env.JWT_ACCESS_SECRET.includes('replace-me')) {
+      throw new ConfigError(
+        'JWT_ACCESS_SECRET still holds the example value. Generate a real secret before deploying.',
+      );
+    }
+    if (!env.COOKIE_SECURE) {
+      throw new ConfigError('COOKIE_SECURE must be true in production, so the session cookie only travels over HTTPS.');
+    }
+  }
+
   return {
     nodeEnv: env.NODE_ENV,
     isProduction: env.NODE_ENV === 'production',
