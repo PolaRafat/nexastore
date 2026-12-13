@@ -7,6 +7,7 @@ import type { PrismaClient } from '@prisma/client';
 import type { Config } from './config/env.js';
 import { createLogger } from './shared/logger.js';
 import { createPrismaClient } from './db/prisma.js';
+import { createImageStorage, type ImageStorage } from './shared/storage/image-storage.js';
 import { requestId } from './middleware/request-id.js';
 import { createRequestLogger } from './middleware/request-logger.js';
 import { createRateLimiters } from './middleware/rate-limit.js';
@@ -20,12 +21,19 @@ import { createAuthRepository } from './modules/auth/auth.repository.js';
 import { createAuthService } from './modules/auth/auth.service.js';
 import { createUsersService } from './modules/users/users.service.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
+import { createProductsService } from './modules/catalog/products.service.js';
+import { createProductPresenter } from './modules/catalog/products.presenter.js';
+import { createCategoriesService } from './modules/catalog/categories.service.js';
+import { createBrandsService } from './modules/catalog/brands.service.js';
+import { createAdminProductsService } from './modules/admin/admin-products.service.js';
+import { createImageUpload } from './modules/admin/image-upload.js';
 import { createApiRouter } from './routes.js';
 
 export type Application = {
   app: Express;
   prisma: PrismaClient;
   logger: Logger;
+  imageStorage: ImageStorage;
 };
 
 /**
@@ -37,12 +45,24 @@ export type Application = {
 export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}): Application {
   const logger = createLogger(config);
   const prisma = options.prisma ?? createPrismaClient(config);
+  const imageStorage = createImageStorage({ rootDir: config.uploadDir, publicPrefix: '/uploads' });
 
   const tokens = createTokenService(config);
   const passwords = createPasswordService(config.bcryptCost);
   const authRepository = createAuthRepository(prisma);
   const authService = createAuthService({ repository: authRepository, passwords, tokens, config });
   const usersService = createUsersService(prisma);
+
+  const productPresenter = createProductPresenter({ assetBaseUrl: config.publicAssetBaseUrl });
+  const productsService = createProductsService({ prisma, presenter: productPresenter });
+  const categoriesService = createCategoriesService(prisma);
+  const brandsService = createBrandsService(prisma);
+  const adminProductsService = createAdminProductsService({
+    prisma,
+    imageStorage,
+    products: productsService,
+  });
+  const imageUpload = createImageUpload({ maxBytes: config.maxUploadBytes });
 
   const authenticate = createAuthenticate({ prisma, tokens });
   const originGuard = createOriginGuard(config);
@@ -55,7 +75,10 @@ export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}
   // what makes req.ip the real client ip for rate limiting.
   app.set('trust proxy', config.trustProxyHops);
 
-  app.use(helmet());
+  // crossOriginResourcePolicy is relaxed on purpose: product images are served
+  // from this API to the storefront on another origin, and helmet's default
+  // (same-origin) would make every one of them silently fail to load.
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(
     cors({
       origin(origin, callback) {
@@ -74,6 +97,13 @@ export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}
   app.use(createRequestLogger(logger));
   app.use(limiters.global);
 
+  // Uploaded product images. Served by the API itself while uploads are local
+  // files; when they move to Cloudinary these URLs point at the CDN instead.
+  app.use(
+    '/uploads',
+    express.static(imageStorage.rootDir, { index: false, maxAge: '7d', immutable: true }),
+  );
+
   app.use('/health', createHealthRouter(prisma));
   app.use(
     '/api/v1',
@@ -82,6 +112,11 @@ export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}
       prisma,
       authService,
       usersService,
+      productsService,
+      categoriesService,
+      brandsService,
+      adminProductsService,
+      imageUpload,
       limiters,
       authenticate,
       originGuard,
@@ -91,5 +126,5 @@ export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}
   app.use(notFoundHandler);
   app.use(createErrorHandler(config, logger));
 
-  return { app, prisma, logger };
+  return { app, prisma, logger, imageStorage };
 }

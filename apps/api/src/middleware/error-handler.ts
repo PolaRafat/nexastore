@@ -2,6 +2,7 @@ import type { ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
 import jwt from 'jsonwebtoken';
+import multer from 'multer';
 import type { Logger } from 'pino';
 import type { Config } from '../config/env.js';
 import { AppError } from '../shared/errors/app-error.js';
@@ -80,6 +81,25 @@ function normalizeError(error: unknown, config: Config): NormalizedError {
       status: 401,
       code: ERROR_CODES.INVALID_TOKEN,
       message: 'That access token is not valid.',
+    };
+  }
+
+  if (error instanceof multer.MulterError) {
+    // The upload limits are a client problem, and each one deserves its own answer.
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      return {
+        status: 413,
+        code: ERROR_CODES.IMAGE_TOO_LARGE,
+        message: 'That image is larger than this API accepts.',
+      };
+    }
+    return {
+      status: 422,
+      code: ERROR_CODES.VALIDATION_FAILED,
+      message:
+        error.code === 'LIMIT_FILE_COUNT' || error.code === 'LIMIT_UNEXPECTED_FILE'
+          ? 'Too many images, or a file field this endpoint does not accept.'
+          : 'The upload could not be read.',
     };
   }
 

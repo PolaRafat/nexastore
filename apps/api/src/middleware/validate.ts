@@ -59,3 +59,8 @@ export function validatedBody<T>(res: Response): T {
 export function validatedQuery<T>(res: Response): T {
   return res.locals.validated?.query as T;
 }
+
+/** Reads the route params the matching validate() middleware already parsed. */
+export function validatedParams<T>(res: Response): T {
+  return res.locals.validated?.params as T;
+}

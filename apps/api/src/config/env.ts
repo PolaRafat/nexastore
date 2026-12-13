@@ -32,6 +32,14 @@ const envSchema = z.object({
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
+  // Where uploaded product images are written. Relative paths resolve from the
+  // folder the API is started in.
+  UPLOAD_DIR: z.string().min(1).default('uploads'),
+  MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(25).default(5),
+  // Set to the public address of this API (e.g. https://api.example.com) so image
+  // URLs are absolute. Empty means the URLs are relative and the frontend adds
+  // its own API origin.
+  PUBLIC_ASSET_BASE_URL: z.string().default(''),
 });
 
 export type LogLevel = z.infer<typeof envSchema>['LOG_LEVEL'];
@@ -53,6 +61,9 @@ export type Config = {
   rateLimitMax: number;
   authRateLimitMax: number;
   logLevel: LogLevel;
+  uploadDir: string;
+  maxUploadBytes: number;
+  publicAssetBaseUrl: string;
 };
 
 export class ConfigError extends Error {
@@ -106,5 +117,8 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     rateLimitMax: env.RATE_LIMIT_MAX,
     authRateLimitMax: env.AUTH_RATE_LIMIT_MAX,
     logLevel: env.LOG_LEVEL,
+    uploadDir: env.UPLOAD_DIR,
+    maxUploadBytes: env.MAX_UPLOAD_MB * 1024 * 1024,
+    publicAssetBaseUrl: env.PUBLIC_ASSET_BASE_URL.replace(/\/+$/, ''),
   };
 }
