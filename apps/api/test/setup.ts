@@ -16,3 +16,7 @@ process.env.RATE_LIMIT_WINDOW_MINUTES = '15';
 process.env.RATE_LIMIT_MAX = '10000';
 process.env.AUTH_RATE_LIMIT_MAX = '10000';
 process.env.LOG_LEVEL = 'silent';
+// Uploaded files go to a throwaway folder, never to the development uploads dir.
+process.env.UPLOAD_DIR = '/tmp/nexastore-test-uploads';
+process.env.MAX_UPLOAD_MB = '5';
+process.env.PUBLIC_ASSET_BASE_URL = '';
