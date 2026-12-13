@@ -3,7 +3,7 @@ import type { RequestHandler } from 'express';
 import type { Config } from '../../config/env.js';
 import type { RateLimiters } from '../../middleware/rate-limit.js';
 import { validate } from '../../middleware/validate.js';
-import { createAuthController } from './auth.controller.js';
+import { createAuthController, type SignInHook } from './auth.controller.js';
 import type { AuthService } from './auth.service.js';
 import { loginBodySchema, registerBodySchema } from './auth.validators.js';
 
@@ -13,9 +13,10 @@ export function createAuthRouter(deps: {
   limiters: RateLimiters;
   authenticate: RequestHandler;
   originGuard: RequestHandler;
+  hooks: { afterSignIn: SignInHook };
 }): Router {
-  const { service, config, limiters, authenticate, originGuard } = deps;
-  const controller = createAuthController(service, config);
+  const { service, config, limiters, authenticate, originGuard, hooks } = deps;
+  const controller = createAuthController(service, config, hooks);
   const router = Router();
 
   router.post(

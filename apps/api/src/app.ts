@@ -26,6 +26,12 @@ import { createProductPresenter } from './modules/catalog/products.presenter.js'
 import { createCategoriesService } from './modules/catalog/categories.service.js';
 import { createBrandsService } from './modules/catalog/brands.service.js';
 import { createAdminProductsService } from './modules/admin/admin-products.service.js';
+import { createCouponsService } from './modules/coupons/coupons.service.js';
+import { createCartService } from './modules/cart/cart.service.js';
+import { createCartPresenter } from './modules/cart/cart.presenter.js';
+import { createWishlistService } from './modules/wishlist/wishlist.service.js';
+import { createAddressesService } from './modules/addresses/addresses.service.js';
+import { createReviewsService } from './modules/reviews/reviews.service.js';
 import { createImageUpload } from './modules/admin/image-upload.js';
 import { createApiRouter } from './routes.js';
 
@@ -51,12 +57,17 @@ export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}
   const passwords = createPasswordService(config.bcryptCost);
   const authRepository = createAuthRepository(prisma);
   const authService = createAuthService({ repository: authRepository, passwords, tokens, config });
-  const usersService = createUsersService(prisma);
-
   const productPresenter = createProductPresenter({ assetBaseUrl: config.publicAssetBaseUrl });
   const productsService = createProductsService({ prisma, presenter: productPresenter });
   const categoriesService = createCategoriesService(prisma);
   const brandsService = createBrandsService(prisma);
+  const couponsService = createCouponsService(prisma);
+  const cartPresenter = createCartPresenter({ assetBaseUrl: config.publicAssetBaseUrl });
+  const cartService = createCartService({ prisma, presenter: cartPresenter, coupons: couponsService, config });
+  const wishlistService = createWishlistService({ prisma, presenter: productPresenter });
+  const addressesService = createAddressesService(prisma);
+  const reviewsService = createReviewsService({ prisma, config });
+  const usersService = createUsersService({ prisma, passwords, authRepository });
   const adminProductsService = createAdminProductsService({
     prisma,
     imageStorage,
@@ -65,6 +76,8 @@ export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}
   const imageUpload = createImageUpload({ maxBytes: config.maxUploadBytes });
 
   const authenticate = createAuthenticate({ prisma, tokens });
+  // Same checks, but a request without a token is a guest instead of a 401.
+  const optionalAuthenticate = createAuthenticate({ prisma, tokens }, { optional: true });
   const originGuard = createOriginGuard(config);
   const limiters = createRateLimiters(config);
 
@@ -116,9 +129,15 @@ export function buildApp(config: Config, options: { prisma?: PrismaClient } = {}
       categoriesService,
       brandsService,
       adminProductsService,
+      couponsService,
+      cartService,
+      wishlistService,
+      addressesService,
+      reviewsService,
       imageUpload,
       limiters,
       authenticate,
+      optionalAuthenticate,
       originGuard,
     }),
   );

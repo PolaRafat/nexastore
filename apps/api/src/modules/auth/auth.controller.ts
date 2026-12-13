@@ -8,7 +8,18 @@ import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from './refre
 
 export type AuthController = ReturnType<typeof createAuthController>;
 
-export function createAuthController(service: AuthService, config: Config) {
+/**
+ * Runs after a session is established, before the response goes out. The API
+ * uses it to move a guest cart onto the account that just signed in; the auth
+ * module itself knows nothing about carts.
+ */
+export type SignInHook = (req: Request, res: Response, userId: string) => Promise<void>;
+
+export function createAuthController(
+  service: AuthService,
+  config: Config,
+  hooks: { afterSignIn: SignInHook },
+) {
   function respondWithSession(res: Response, session: AuthSession): void {
     setRefreshCookie(res, config, session.refreshToken, session.refreshTokenExpiresAt);
     res.status(200).json({
@@ -21,17 +32,20 @@ export function createAuthController(service: AuthService, config: Config) {
   const register: RequestHandler = async (req: Request, res: Response) => {
     const input = validatedBody<RegisterInput>(res);
     const user = await service.register(input);
+    await hooks.afterSignIn(req, res, user.id);
     res.status(201).json({ user });
   };
 
   const login: RequestHandler = async (req: Request, res: Response) => {
     const input = validatedBody<LoginInput>(res);
     const session = await service.login(input);
+    await hooks.afterSignIn(req, res, session.user.id);
     respondWithSession(res, session);
   };
 
   const refresh: RequestHandler = async (req: Request, res: Response) => {
     const session = await service.refresh(readRefreshCookie(req.cookies));
+    await hooks.afterSignIn(req, res, session.user.id);
     respondWithSession(res, session);
   };
 

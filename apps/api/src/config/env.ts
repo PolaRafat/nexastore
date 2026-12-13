@@ -36,6 +36,15 @@ const envSchema = z.object({
   // folder the API is started in.
   UPLOAD_DIR: z.string().min(1).default('uploads'),
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(25).default(5),
+  // How long a guest cart survives without being touched. A customer cart never
+  // expires.
+  GUEST_CART_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  // The most of one option a single order may contain, whatever the stock says.
+  MAX_LINE_QUANTITY: z.coerce.number().int().min(1).max(1000).default(20),
+  // false: a review appears as soon as it is written. true: it waits for an
+  // admin to publish it, and does not count towards the product rating until then.
+  REVIEWS_REQUIRE_MODERATION: flag('false'),
+  REVIEW_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(10),
   // Set to the public address of this API (e.g. https://api.example.com) so image
   // URLs are absolute. Empty means the URLs are relative and the frontend adds
   // its own API origin.
@@ -63,6 +72,10 @@ export type Config = {
   logLevel: LogLevel;
   uploadDir: string;
   maxUploadBytes: number;
+  guestCartTtlDays: number;
+  maxLineQuantity: number;
+  reviewsRequireModeration: boolean;
+  reviewRateLimitMax: number;
   publicAssetBaseUrl: string;
 };
 
@@ -119,6 +132,10 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     logLevel: env.LOG_LEVEL,
     uploadDir: env.UPLOAD_DIR,
     maxUploadBytes: env.MAX_UPLOAD_MB * 1024 * 1024,
+    guestCartTtlDays: env.GUEST_CART_TTL_DAYS,
+    maxLineQuantity: env.MAX_LINE_QUANTITY,
+    reviewsRequireModeration: env.REVIEWS_REQUIRE_MODERATION,
+    reviewRateLimitMax: env.REVIEW_RATE_LIMIT_MAX,
     publicAssetBaseUrl: env.PUBLIC_ASSET_BASE_URL.replace(/\/+$/, ''),
   };
 }

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { RequestHandler } from 'express';
+import type { Request, RequestHandler, Response } from 'express';
 import type { PrismaClient } from '@prisma/client';
 import type { Config } from './config/env.js';
 import type { RateLimiters } from './middleware/rate-limit.js';
@@ -16,6 +16,16 @@ import type { ProductsService } from './modules/catalog/products.service.js';
 import { createAdminRouter } from './modules/admin/admin.routes.js';
 import type { AdminProductsService } from './modules/admin/admin-products.service.js';
 import type { createImageUpload } from './modules/admin/image-upload.js';
+import type { CouponsService } from './modules/coupons/coupons.service.js';
+import type { CartService } from './modules/cart/cart.service.js';
+import { createCartRouter } from './modules/cart/cart.routes.js';
+import { clearGuestCartCookie, readGuestCartToken } from './modules/cart/guest-cart.js';
+import type { WishlistService } from './modules/wishlist/wishlist.service.js';
+import { createWishlistRouter } from './modules/wishlist/wishlist.routes.js';
+import type { AddressesService } from './modules/addresses/addresses.service.js';
+import { createAddressesRouter } from './modules/addresses/addresses.routes.js';
+import type { ReviewsService } from './modules/reviews/reviews.service.js';
+import { createMyReviewsRouter, createProductReviewsRouter } from './modules/reviews/reviews.routes.js';
 
 /** Everything under /api/v1. */
 export function createApiRouter(deps: {
@@ -27,12 +37,30 @@ export function createApiRouter(deps: {
   categoriesService: CategoriesService;
   brandsService: BrandsService;
   adminProductsService: AdminProductsService;
+  couponsService: CouponsService;
+  cartService: CartService;
+  wishlistService: WishlistService;
+  addressesService: AddressesService;
+  reviewsService: ReviewsService;
   imageUpload: ReturnType<typeof createImageUpload>;
   limiters: RateLimiters;
   authenticate: RequestHandler;
+  optionalAuthenticate: RequestHandler;
   originGuard: RequestHandler;
 }): Router {
   const router = Router();
+
+  /**
+   * A guest cart that turns into an account cart the moment the visitor signs in.
+   * It runs on every sign-in, registration and session refresh, so a shopper who
+   * filled a cart before signing in does not lose it, whichever way they signed in.
+   */
+  const afterSignIn = async (req: Request, res: Response, userId: string): Promise<void> => {
+    const guestToken = readGuestCartToken(req);
+    if (!guestToken) return;
+    await deps.cartService.mergeGuestCartIntoUser(guestToken, userId);
+    clearGuestCartCookie(res, deps.config);
+  };
 
   router.use(
     '/auth',
@@ -42,13 +70,46 @@ export function createApiRouter(deps: {
       limiters: deps.limiters,
       authenticate: deps.authenticate,
       originGuard: deps.originGuard,
+      hooks: { afterSignIn },
     }),
   );
 
   // Catalog: open to everyone, guests included.
   router.use('/categories', createCategoriesRouter({ service: deps.categoriesService }));
   router.use('/brands', createBrandsRouter({ service: deps.brandsService }));
+  router.use(
+    '/products/:slug/reviews',
+    createProductReviewsRouter({
+      service: deps.reviewsService,
+      authenticate: deps.authenticate,
+      limiters: deps.limiters,
+    }),
+  );
   router.use('/products', createProductsRouter({ service: deps.productsService }));
+
+  // A cart works before and after signing in.
+  router.use(
+    '/cart',
+    createCartRouter({
+      service: deps.cartService,
+      config: deps.config,
+      authenticate: deps.authenticate,
+      optionalAuthenticate: deps.optionalAuthenticate,
+    }),
+  );
+
+  router.use(
+    '/wishlist',
+    createWishlistRouter({ service: deps.wishlistService, authenticate: deps.authenticate }),
+  );
+  router.use(
+    '/addresses',
+    createAddressesRouter({ service: deps.addressesService, authenticate: deps.authenticate }),
+  );
+  router.use(
+    '/me/reviews',
+    createMyReviewsRouter({ service: deps.reviewsService, authenticate: deps.authenticate }),
+  );
 
   // Management: signed-in admins only, checked inside the router.
   router.use(
@@ -59,6 +120,8 @@ export function createApiRouter(deps: {
       categories: deps.categoriesService,
       brands: deps.brandsService,
       adminProducts: deps.adminProductsService,
+      coupons: deps.couponsService,
+      reviews: deps.reviewsService,
       upload: deps.imageUpload,
     }),
   );
@@ -68,6 +131,7 @@ export function createApiRouter(deps: {
     createUsersRouter({
       service: deps.usersService,
       authenticate: deps.authenticate,
+      config: deps.config,
     }),
   );
 

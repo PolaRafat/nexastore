@@ -4,7 +4,11 @@ import { authorize } from '../../middleware/authorize.js';
 import type { ProductsService } from '../catalog/products.service.js';
 import type { CategoriesService } from '../catalog/categories.service.js';
 import type { BrandsService } from '../catalog/brands.service.js';
+import type { CouponsService } from '../coupons/coupons.service.js';
+import type { ReviewsService } from '../reviews/reviews.service.js';
 import { createAdminBrandsRouter } from './admin-brands.routes.js';
+import { createAdminCouponsRouter } from './admin-coupons.routes.js';
+import { createAdminReviewsRouter } from './admin-reviews.routes.js';
 import { createAdminCategoriesRouter } from './admin-categories.routes.js';
 import { createAdminProductsRouter } from './admin-products.routes.js';
 import type { AdminProductsService } from './admin-products.service.js';
@@ -21,6 +25,8 @@ export function createAdminRouter(deps: {
   categories: CategoriesService;
   brands: BrandsService;
   adminProducts: AdminProductsService;
+  coupons: CouponsService;
+  reviews: ReviewsService;
   upload: ReturnType<typeof createImageUpload>;
 }): Router {
   const router = Router();
@@ -28,6 +34,8 @@ export function createAdminRouter(deps: {
   router.use(deps.authenticate, authorize('ADMIN'));
 
   router.use('/categories', createAdminCategoriesRouter({ service: deps.categories }));
+  router.use('/coupons', createAdminCouponsRouter({ service: deps.coupons }));
+  router.use('/reviews', createAdminReviewsRouter({ service: deps.reviews }));
   router.use('/brands', createAdminBrandsRouter({ service: deps.brands }));
   router.use(
     '/products',

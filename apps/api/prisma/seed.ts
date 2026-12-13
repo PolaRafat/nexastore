@@ -18,7 +18,7 @@ import { existsSync } from 'node:fs';
 import { copyFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import bcrypt from 'bcrypt';
-import { PrismaClient, ProductState, Role } from '@prisma/client';
+import { CouponKind, Prisma, PrismaClient, ProductState, Role } from '@prisma/client';
 
 const prisma = new PrismaClient();
 const bcryptCost = Number(process.env.BCRYPT_COST ?? 12);
@@ -124,6 +124,25 @@ async function refreshPriceRange(productId: string): Promise<void> {
       FROM "ProductVariant"
       WHERE "productId" = ${productId}::uuid AND "isActive" = true
     ) AS price_range
+    WHERE p."id" = ${productId}::uuid
+  `;
+}
+
+/**
+ * Fills the folded search text. It uses the database function the phase 4
+ * migration created, the same one the API calls after every catalog write, so
+ * the seed cannot produce a product that search does not know about.
+ */
+async function refreshSearchText(productId: string): Promise<void> {
+  await prisma.$executeRaw`
+    UPDATE "Product" p
+    SET "searchText" = nexastore_search_normalize(
+      p."name" || ' ' || p."description" || ' ' || p."sku" || ' ' ||
+      COALESCE(
+        (SELECT string_agg(v."sku", ' ') FROM "ProductVariant" v WHERE v."productId" = p."id"),
+        ''
+      )
+    )
     WHERE p."id" = ${productId}::uuid
   `;
 }
@@ -257,6 +276,7 @@ async function upsertProduct(product: SeedProduct): Promise<void> {
   }
 
   await refreshPriceRange(saved.id);
+  await refreshSearchText(saved.id);
   await upsertSeedImage(saved.id, product.slug, product.name);
 
   console.log(`  ${product.name}: ${combinations.length} variants`);
@@ -281,6 +301,183 @@ async function upsertUser(options: {
       emailVerifiedAt: new Date(),
     },
   });
+}
+
+/**
+ * Two coupons that between them exercise both kinds: a percentage with a cap,
+ * and a fixed amount with a minimum subtotal. Idempotent by code.
+ */
+const coupons = [
+  {
+    code: 'WELCOME10',
+    kind: CouponKind.PERCENT,
+    percentBps: 1000,
+    fixedAmount: null,
+    minSubtotal: 0,
+    maxDiscount: 200,
+    globalLimit: null,
+    perUserLimit: 1,
+  },
+  {
+    code: 'SAVE100',
+    kind: CouponKind.FIXED,
+    percentBps: null,
+    fixedAmount: 100,
+    minSubtotal: 800,
+    maxDiscount: null,
+    globalLimit: 500,
+    perUserLimit: 2,
+  },
+];
+
+async function upsertCoupons(): Promise<void> {
+  for (const coupon of coupons) {
+    await prisma.coupon.upsert({
+      where: { code: coupon.code },
+      update: { ...coupon, isActive: true },
+      create: {
+        ...coupon,
+        // Already running, never expiring: a demo coupon that cannot be used is
+        // worse than no demo coupon.
+        startsAt: new Date('2025-01-01T00:00:00.000Z'),
+        endsAt: null,
+        isActive: true,
+      },
+    });
+  }
+}
+
+/**
+ * A delivered order for the demo customer, so the review flow can be tried
+ * without waiting for checkout (which arrives in phase 5). It is labelled as
+ * demo data in the order number, and it is skipped when it already exists.
+ */
+async function upsertDemoOrder(customerEmail: string): Promise<void> {
+  const customer = await prisma.user.findUniqueOrThrow({ where: { email: customerEmail } });
+  const idempotencyKey = 'seed-demo-order-1';
+
+  const existing = await prisma.order.findUnique({
+    where: { userId_idempotencyKey: { userId: customer.id, idempotencyKey } },
+    select: { id: true },
+  });
+  if (existing) return;
+
+  const products = await prisma.product.findMany({
+    where: { slug: { in: ['basic-cotton-tee', 'oversized-hoodie'] }, status: ProductState.ACTIVE },
+    include: {
+      category: true,
+      variants: {
+        orderBy: { position: 'asc' },
+        take: 1,
+        include: { optionValues: { include: { optionValue: { include: { option: true } } } } },
+      },
+    },
+    orderBy: { slug: 'asc' },
+  });
+
+  const lines = products
+    .filter((product) => product.variants.length > 0)
+    .map((product) => {
+      const variant = product.variants[0]!;
+      const unitPrice = variant.salePrice ?? variant.price;
+      const quantity = 1;
+      return {
+        product,
+        variant,
+        unitPrice,
+        quantity,
+        label: [...variant.optionValues]
+          .sort((a, b) => a.optionValue.option.position - b.optionValue.option.position)
+          .map((entry) => entry.optionValue.value)
+          .join(' / '),
+        lineSubtotal: unitPrice.mul(quantity),
+      };
+    });
+
+  if (lines.length === 0) return;
+
+  const subtotal = lines.reduce((total, line) => total.add(line.lineSubtotal), new Prisma.Decimal(0));
+  const placedAt = new Date(Date.now() - 21 * 24 * 60 * 60 * 1000);
+
+  const order = await prisma.order.create({
+    data: {
+      userId: customer.id,
+      number: 'NX-DEMO-0001',
+      status: 'DELIVERED',
+      paymentMethod: 'COD',
+      emailSnapshot: customer.email,
+      customerName: customer.name,
+      phoneSnapshot: customer.phone ?? '+201000000000',
+      shippingAddress: {
+        recipient: customer.name,
+        phone: customer.phone ?? '+201000000000',
+        country: 'EG',
+        region: 'القاهرة',
+        city: 'القاهرة',
+        line1: '١٢ شارع المثال',
+        label: 'البيت',
+      },
+      currency: 'EGP',
+      subtotal,
+      discount: 0,
+      shipping: 0,
+      total: subtotal,
+      idempotencyKey,
+      requestHash: 'seed',
+      placedAt,
+      items: {
+        create: lines.map((line) => ({
+          variantId: line.variant.id,
+          productId: line.product.id,
+          categoryIdAtSale: line.product.categoryId,
+          productName: line.product.name,
+          variantLabel: line.label,
+          skuSnapshot: line.variant.sku,
+          categoryName: line.product.category.name,
+          unitPrice: line.unitPrice,
+          quantity: line.quantity,
+          lineSubtotal: line.lineSubtotal,
+        })),
+      },
+      statusEvents: {
+        create: [{ toStatus: 'DELIVERED', createdAt: new Date(placedAt.getTime() + 2 * 24 * 60 * 60 * 1000) }],
+      },
+    },
+    include: { items: true },
+  });
+
+  for (const item of order.items) {
+    await prisma.product.update({
+      where: { id: item.productId },
+      data: { unitsSold: { increment: item.quantity } },
+    });
+  }
+
+  // One published review on the first line, so the product page shows a rating
+  // and the rating filter has something to filter.
+  const first = order.items[0]!;
+  await prisma.review.create({
+    data: {
+      userId: customer.id,
+      productId: first.productId,
+      verifiedOrderItemId: first.id,
+      rating: 5,
+      body: 'قطن ناعم ومقاس مظبوط، والتوصيل وصل قبل الميعاد بيومين.',
+      state: 'PUBLISHED',
+    },
+  });
+
+  await prisma.$executeRaw`
+    UPDATE "Product" p
+    SET "ratingAvg" = COALESCE(r."avg", 0), "reviewCount" = COALESCE(r."count", 0)
+    FROM (
+      SELECT "productId", AVG("rating")::numeric(3,2) AS "avg", COUNT(*)::int AS "count"
+      FROM "Review" WHERE "state" = 'PUBLISHED' GROUP BY "productId"
+    ) AS r
+    WHERE p."id" = r."productId"
+  `;
+
+  console.log(`  demo order ${order.number} for ${customer.email}`);
 }
 
 async function main(): Promise<void> {
@@ -323,6 +520,9 @@ async function main(): Promise<void> {
   for (const product of products) {
     await upsertProduct(product);
   }
+
+  await upsertCoupons();
+  await upsertDemoOrder('customer@nexastore.local');
 
   console.log('Done.');
   console.log('  admin@nexastore.local    ' + (process.env.SEED_ADMIN_PASSWORD ? '(SEED_ADMIN_PASSWORD)' : adminPassword));

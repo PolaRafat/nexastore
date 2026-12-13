@@ -7,6 +7,7 @@ export type RateLimiters = {
   global: RateLimitRequestHandler;
   auth: RateLimitRequestHandler;
   refresh: RateLimitRequestHandler;
+  reviews: RateLimitRequestHandler;
 };
 
 export function createRateLimiters(config: Config): RateLimiters {
@@ -43,6 +44,13 @@ export function createRateLimiters(config: Config): RateLimiters {
     refresh: rateLimit({
       windowMs: config.rateLimitWindowMs,
       limit: config.authRateLimitMax * 10,
+      ...shared,
+    }),
+    // Writing reviews is the one public write a customer can repeat, so it gets a
+    // budget of its own instead of eating the global one.
+    reviews: rateLimit({
+      windowMs: config.rateLimitWindowMs,
+      limit: config.reviewRateLimitMax,
       ...shared,
     }),
   };

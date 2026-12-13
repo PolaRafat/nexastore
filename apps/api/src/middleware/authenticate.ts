@@ -11,16 +11,28 @@ export type AuthenticatedRequest = Request & {
 /**
  * Verifies the bearer access token, then loads the account so a suspension or
  * a deleted user takes effect immediately instead of when the token expires.
+ *
+ * `optional` serves the routes that work for guests too, like the cart: no
+ * header means "carry on as a guest", but a header that is present and broken is
+ * still a 401, because silently falling back to a guest cart would look like the
+ * customer's cart had been emptied.
  */
-export function createAuthenticate(deps: {
-  prisma: PrismaClient;
-  tokens: TokenService;
-}): RequestHandler {
+export function createAuthenticate(
+  deps: {
+    prisma: PrismaClient;
+    tokens: TokenService;
+  },
+  options: { optional?: boolean } = {},
+): RequestHandler {
   const { prisma, tokens } = deps;
 
   return async (req, _res, next) => {
     const header = req.get('authorization');
     if (!header || !header.startsWith('Bearer ')) {
+      if (options.optional) {
+        next();
+        return;
+      }
       next(AppError.unauthorized(ERROR_CODES.UNAUTHENTICATED, 'Sign in to continue.'));
       return;
     }
