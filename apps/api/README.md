@@ -8,11 +8,14 @@ API itself.
 
 ## Status
 
-Phase 4 (customer features) is complete: the cart, working for guests and for
-signed-in customers, plus wishlist, coupons, delivery addresses, reviews and the
-customer's own profile, on top of the phase 3 catalog (categories, brands,
-products with options and variants, images, search, filters, sorting, pagination).
-Orders, payments, the admin dashboard and the React storefront are later phases.
+Phase 5 (orders and payments) is complete: checkout turns a priced cart into an
+order in one transaction, with the stock reserved through the ledger, prices and
+the delivery address snapshotted, the whole status set with tracking, and two ways
+to pay — cash on delivery, and cards through Stripe in test mode behind a payment
+provider interface. On top of the phase 4 customer features (cart, wishlist,
+coupons, addresses, reviews, profile) and the phase 3 catalog.
+
+The admin dashboard and the React storefront are later phases.
 
 ## Running
 
@@ -129,6 +132,28 @@ token, then the role. A route added under that router cannot forget them.
 | PATCH/DELETE | `/api/v1/admin/coupons/:id` | update / deactivate |
 | GET | `/api/v1/admin/reviews` | `?state=PENDING|PUBLISHED|HIDDEN`, paged |
 | PATCH | `/api/v1/admin/reviews/:reviewId` | `{ state }`; recomputes the product rating |
+| GET | `/api/v1/admin/orders` | every order: `?status=&q=&from=&to=&page=&limit=` |
+| GET | `/api/v1/admin/orders/:id` | one order with its whole history |
+| POST | `/api/v1/admin/orders/:id/status` | `{ status, reason?, trackingCarrier?, trackingNumber?, collectionProofRef? }` |
+| POST | `/api/v1/admin/orders/:id/refund` | `{ amount?, reason }`; full refund when `amount` is absent |
+| POST | `/api/v1/admin/orders/expire-holds` | releases unpaid card orders whose hold ran out; the hook for a cron |
+
+### Orders (`/api/v1/orders`) — bearer token
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/orders` | checkout. Needs `Idempotency-Key`; `{ paymentMethod, addressId \| address, customerName?, phone?, couponCode? }` |
+| GET | `/orders` | the customer's own orders: `?status=&page=&limit=` |
+| GET | `/orders/:id` | one order with items, payment, tracking and history |
+| POST | `/orders/:id/cancel` | `{ reason? }`; unpaid orders that have not shipped |
+| POST | `/orders/:id/payment` | a new card attempt, or the same checkout page if it is still open |
+| POST | `/orders/:id/payment/sync` | asks the provider what happened, for a webhook that is late |
+
+### Payments (public)
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/api/v1/payments/stripe/webhook` | Stripe only. Verified by signature over the raw body; no token |
 
 ### The product list query
 
@@ -297,6 +322,156 @@ public id, `url` the secure URL, and Cloudinary does the resizing and compressio
 local implementation does not), set `PUBLIC_ASSET_BASE_URL`, and move the files out
 of the container. Nothing above `ImageStorage` changes.
 
+## Orders
+
+Checkout is one database transaction. Everything that has to agree with the order
+agrees with it inside that transaction, so there is no window where the shop has an
+order it cannot ship or stock it cannot explain.
+
+```
+POST /orders   (Idempotency-Key: <one per attempt>)
+  1. read the cart, re-price every line from the variant        (never from the cart)
+  2. check each line against stockOnHand - stockReserved
+  3. count and check the coupon, under an advisory lock per coupon
+  4. order row: number, snapshots of price, name, sku, category and address
+  5. one RESERVE movement per line + stockReserved += quantity  (conditional UPDATE)
+  6. coupon redemption HELD (card) or USED (cash)
+  7. payment attempt 1: PENDING (card) or PENDING (cash on delivery)
+  8. empty the cart
+commit
+  9. card only: open the provider's checkout page, store its id, return the redirect
+```
+
+- **The price is never the client's.** A cart line stores a variant and a quantity;
+  checkout prices it again from the variant. A request that sends `unitPrice` or
+  `total` is ignored.
+- **`Idempotency-Key` is required.** The same key with the same body returns the
+  order it already created (`200`), the same key with a different body is a `409
+  IDEMPOTENCY_KEY_REUSED`. The unique index `(userId, idempotencyKey)` is what makes
+  a simultaneous double submit impossible, not just unlikely.
+- **Stock moves through the ledger.** `RESERVE` on checkout, `RELEASE` on cancel,
+  `SHIP` when the order ships, `RESTOCK` on a refund after shipping. Each row has a
+  unique `operationKey` (`order:<id>:reserve:<itemId>`), so a retried request cannot
+  move the same units twice. `stockReserved <= stockOnHand` is a CHECK constraint.
+- **The order keeps what it sold.** `OrderItem` copies the product name, variant
+  label, sku, category and unit price; the delivery address is a JSON snapshot. An
+  address edited later, or a product renamed, does not rewrite an old receipt.
+- **The cart is emptied in the same transaction**, so the same lines can never be in
+  both places at once.
+- **Order numbers** come from a database sequence: `NX-20260714-001000`, dated in
+  `STORE_TIMEZONE` so "today's orders" means the shop's today. A rolled-back
+  checkout burns a number; a gap is normal, two orders sharing a number is not.
+- **The money has to add up in the database**: `total = subtotal - discount +
+  shipping`, `discount <= subtotal`, `refundedAmount <= amount`, all CHECK constraints.
+
+### The status set
+
+| From | May become |
+| --- | --- |
+| `PENDING` | `CONFIRMED`, `CANCELLED` |
+| `CONFIRMED` | `PROCESSING`, `SHIPPED`, `CANCELLED` |
+| `PROCESSING` | `SHIPPED`, `CANCELLED` |
+| `SHIPPED` | `DELIVERED` |
+| `DELIVERED`, `CANCELLED`, `REFUNDED` | nothing: the end of the line |
+
+- A cash-on-delivery order starts `CONFIRMED` (there is nothing to wait for); a card
+  order starts `PENDING` and confirms itself when the money arrives.
+- `SHIPPED` needs a carrier and a tracking number, which the customer sees on their
+  own order page. Shipping is also when the units leave the shelf (`SHIP`) and when
+  the product's `unitsSold` goes up.
+- `REFUNDED` is not reachable from the status endpoint on purpose: it moves money and
+  stock, so it only happens through `POST /admin/orders/:id/refund`.
+- A customer may cancel their own order while it is `PENDING` or `CONFIRMED` and
+  unpaid. A paid order has to go through a refund.
+- Every change writes an `OrderStatusEvent` with who did it, why, and any tracking
+  number. The customer's timeline is that table, read in order.
+
+### Refunds
+
+`POST /admin/orders/:id/refund` takes an optional `amount` (a full refund when it is
+absent) and a required `reason`.
+
+- Cards: `gateway.refund()` is called first, with an idempotency key built from the
+  payment and the amount, so a retried refund cannot return the money twice. The
+  reference is stored on the payment.
+- Cash: there is nothing to call, so the shop records a `cod-refund:` reference and
+  the reason; the money left in the real world.
+- A full refund sets the payment `REFUNDED`, the order `REFUNDED`, and puts the units
+  back where they belong: `RESTOCK` (and `unitsSold` down) if the order had shipped,
+  `RELEASE` if it had not. A partial refund leaves the order open and only records
+  `refundedAmount`, because part of the money is still the shop's.
+
+## Card payments (Stripe)
+
+Stripe sits behind `PaymentGateway`, exactly like product images behind
+`ImageStorage`. Everything above it — checkout, the webhook, retries, refunds —
+talks about orders and money, and knows nothing about Stripe's vocabulary.
+
+```
+PaymentGateway (src/shared/payments/payment-gateway.ts)
+  start(order)          -> hosted checkout page (Stripe Checkout Session)
+  fetch(payment)        -> PENDING | PAID | FAILED | EXPIRED, plus a live url
+  refund(payment, amount)
+  parseWebhook(raw, sig)-> a verified ProviderEvent, in our words
+  implemented by createStripeGateway()  (src/shared/payments/stripe-gateway.ts)
+```
+
+- **The shopper pays on Stripe's page**, not on ours, so no card data touches this
+  API. `start()` creates a Checkout Session for the order total, with our order id in
+  the metadata and an idempotency key of `checkout-session:<paymentId>`.
+- **Money is counted in piastres.** `1299.90 EGP` is `129990` in the request; the
+  amount is read from the order, never from the request body.
+- **The webhook is the source of truth.** `POST /api/v1/payments/stripe/webhook`
+  reads the raw body (mounted before the JSON parser), verifies the signature with
+  the SDK, then applies the event in one transaction: `payment_intent.succeeded` and
+  `checkout.session.completed` settle the payment, confirm the order, use the coupon
+  hold and clear `holdUntil`; `payment_failed` marks the attempt failed and leaves the
+  order payable; `checkout.session.expired` cancels the order and releases its stock.
+- **Every event is applied once.** `PaymentEvent.providerEventId` is unique, so a
+  replay is answered `200 { duplicate: true }` and changes nothing. An event about a
+  payment that is not ours is stored as `IGNORED` and also answered `200`, so Stripe
+  stops retrying.
+- **A late payment is never dropped.** If money arrives for an attempt that was
+  already failed or cancelled, the payment is recorded as `PAID` and a status note
+  tells the shop to refund or reopen it. The money is real; the order is not silently
+  left closed.
+- **Unpaid card orders hold stock for `ORDER_HOLD_MINUTES` (30).** After that the
+  order is cancelled and the units go back on sale. `POST
+  /admin/orders/expire-holds` is the sweep; point a cron at it until the project has
+  a job runner.
+- **A retry never opens a second payable page.** `POST /orders/:id/payment` asks the
+  provider first: if the page is still open the same link comes back, if it was paid
+  the order is confirmed, and only a dead attempt is closed before a new one opens.
+- **The webhook being late is not a stuck order.** `POST /orders/:id/payment/sync`
+  asks the provider directly and applies the same transitions.
+
+### What needs test keys
+
+With `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` empty, card checkout answers
+`503 PAYMENT_PROVIDER_UNAVAILABLE` with a message a person can act on, and cash on
+delivery is unaffected. Nothing pretends to charge.
+
+Verified without keys (see `test/unit/stripe-gateway.test.ts`, which runs the real
+SDK against a fake transport, and the integration tests, which run the whole flow
+through a fake gateway):
+
+- the exact request sent for a Checkout Session (amount in piastres, currency,
+  metadata, idempotency key, return urls);
+- how a session's status and a payment intent's status are read back;
+- the refund request and its idempotency key;
+- webhook signature verification (valid, wrong secret, tampered body) and the
+  translation of every event type this store handles;
+- checkout, confirm, retry, hold expiry, refund and every stock movement around them.
+
+Still only provable with his own test keys:
+
+- that Stripe accepts the account, currency (EGP) and these parameters on his account;
+- a real card payment through the hosted page, end to end;
+- the real webhook arriving from Stripe (locally: `stripe listen --forward-to
+  localhost:4000/api/v1/payments/stripe/webhook`);
+- a real refund settling, and its timing;
+- the storefront redirect back to `/orders/:id`.
+
 ## How sessions work
 
 1. `register` creates a customer with a bcrypt hash (cost 12 by default). Public
@@ -403,14 +578,27 @@ migrations, and truncates every table between tests. 213 tests.
 - `test/integration/wishlist.test.ts` – a wishlist as a set, private per customer.
 - `test/integration/search.test.ts` – the Arabic folding end to end, a rename, and
   the SQL and TypeScript rules agreeing.
+- `test/integration/checkout.test.ts` – the checkout transaction: snapshots, stock
+  reservation, cart emptied, prices from the server, coupons held, idempotent replay,
+  a stock shortage, and a card order when Stripe is not set up.
+- `test/integration/orders.test.ts` – the customer's order list, the receipt, another
+  customer's order staying invisible, and cancelling (stock and coupon released,
+  second cancel refused, shipped order refused).
+- `test/integration/payments.test.ts` – the card flow through a fake gateway: pending
+  order and redirect, webhook settlement, replay, a forged signature, a declined card
+  and a retry, a still-open page, hold expiry, a provider outage, and a zero-total
+  order.
+- `test/integration/admin-orders.test.ts` – role enforcement, the order list and its
+  filters, every allowed and refused status step, tracking, cash collected on
+  delivery, and refunds (full, partial, too large, unpaid).
 - `test/unit/*` – tokens, the role guard, config, slugs, pagination, the list filter
-  and sort builders, the variant option key, the Arabic folding, and the coupon
-  rules.
+  and sort builders, the variant option key, the Arabic folding, the coupon rules,
+  the status machine, order numbers, and the Stripe adapter (real SDK, fake
+  transport).
 
-## Next (phase 5)
+## Next (phase 6)
 
-Orders and checkout: turn a priced cart into an order in one transaction (stock
-reservation through `InventoryTransaction`, coupon `HELD` redemption, the
-idempotency key the schema already carries), order history, and Stripe in test mode
-for cards alongside cash on delivery. The schema for all of it is in place; no route
-exists yet.
+The admin dashboard and the React storefront. The order endpoints the dashboard will
+call already exist (`/admin/orders`, status changes, refunds); what is missing is the
+screens, plus a cron for `POST /admin/orders/expire-holds` and a job runner for the
+`OutboxJob` table, which nothing writes to yet.
