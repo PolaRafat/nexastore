@@ -26,18 +26,26 @@ describe('buildProductWhere', () => {
     expect(where.AND).toEqual([{ maxPrice: { gte: 100 } }, { minPrice: { lte: 200 } }]);
   });
 
-  it('searches name, description and sku without caring about case', () => {
-    const where = buildProductWhere({ ...baseQuery, q: 'هودي' });
-    expect(where.AND).toEqual([
-      {
-        OR: [
-          { name: { contains: 'هودي', mode: 'insensitive' } },
-          { description: { contains: 'هودي', mode: 'insensitive' } },
-          { sku: { contains: 'هودي', mode: 'insensitive' } },
-          { variants: { some: { sku: { contains: 'هودي', mode: 'insensitive' } } } },
-        ],
-      },
+  it('searches the folded text with the folded term', () => {
+    expect(buildProductWhere({ ...baseQuery, q: 'هودى' }).AND).toEqual([
+      { searchText: { contains: 'هودي' } },
     ]);
+  });
+
+  it('folds case, hamza and ta marbuta in the term it searches for', () => {
+    expect(buildProductWhere({ ...baseQuery, q: 'أحمر' }).AND).toEqual([
+      { searchText: { contains: 'احمر' } },
+    ]);
+    expect(buildProductWhere({ ...baseQuery, q: 'T-Shirt' }).AND).toEqual([
+      { searchText: { contains: 't-shirt' } },
+    ]);
+    expect(buildProductWhere({ ...baseQuery, q: 'شنطـة' }).AND).toEqual([
+      { searchText: { contains: 'شنطه' } },
+    ]);
+  });
+
+  it('does not filter when the term is only diacritics', () => {
+    expect(buildProductWhere({ ...baseQuery, q: 'ًٌ' })).toEqual({ status: 'ACTIVE' });
   });
 
   it('treats in stock as "some active variant has units"', () => {

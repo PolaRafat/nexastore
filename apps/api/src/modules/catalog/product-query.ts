@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { normalizeArabic } from '../../shared/arabic.js';
 
 export const PRODUCT_SORT_KEYS = [
   'newest',
@@ -50,16 +51,11 @@ export function buildProductWhere(
   if (query.brand) and.push({ brand: { slug: query.brand } });
 
   if (query.q) {
-    const q = query.q;
-    and.push({
-      OR: [
-        { name: { contains: q, mode: 'insensitive' } },
-        { description: { contains: q, mode: 'insensitive' } },
-        { sku: { contains: q, mode: 'insensitive' } },
-        // A shopper who pastes the sku of one colour should land on the product.
-        { variants: { some: { sku: { contains: q, mode: 'insensitive' } } } },
-      ],
-    });
+    // The term is folded the same way the stored text was folded when the
+    // product was written, so "هودى" finds "هودي" and "احمر" finds "أحمر".
+    // A term made only of diacritics folds to nothing and is not a filter.
+    const term = normalizeArabic(query.q);
+    if (term.length > 0) and.push({ searchText: { contains: term } });
   }
 
   // Price is a range on the product (cheapest to dearest variant), so a product

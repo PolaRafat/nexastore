@@ -143,6 +143,26 @@ export function createAdminProductsService(deps: {
     });
   }
 
+  /**
+   * Rebuilds the normalized search text: name, description, sku and every
+   * variant sku, folded by the database function the migration created. It runs
+   * in the same transaction as the write that made it stale, so a product is
+   * never searchable by its old name and never invisible under its new one.
+   */
+  async function refreshSearchText(tx: Tx, productId: string): Promise<void> {
+    await tx.$executeRaw`
+      UPDATE "Product" p
+      SET "searchText" = nexastore_search_normalize(
+        p."name" || ' ' || p."description" || ' ' || p."sku" || ' ' ||
+        COALESCE(
+          (SELECT string_agg(v."sku", ' ') FROM "ProductVariant" v WHERE v."productId" = p."id"),
+          ''
+        )
+      )
+      WHERE p."id" = ${productId}::uuid
+    `;
+  }
+
   async function resolveSlug(
     tx: Tx,
     explicit: string | undefined,
@@ -283,6 +303,7 @@ export function createAdminProductsService(deps: {
         }
 
         await refreshPriceRange(tx, product.id);
+        await refreshSearchText(tx, product.id);
         return product.id;
       });
     } catch (error) {
@@ -325,6 +346,11 @@ export function createAdminProductsService(deps: {
             ...(input.isFeatured === undefined ? {} : { isFeatured: input.isFeatured }),
           },
         });
+
+        // Only the fields that feed the search text can make it stale.
+        if (input.name !== undefined || input.description !== undefined) {
+          await refreshSearchText(tx, id);
+        }
       });
     } catch (error) {
       asSkuConflict(error);
@@ -493,6 +519,7 @@ export function createAdminProductsService(deps: {
         }
 
         await refreshPriceRange(tx, productId);
+        await refreshSearchText(tx, productId);
         return row.id;
       });
     } catch (error) {
