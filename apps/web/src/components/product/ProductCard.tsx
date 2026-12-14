@@ -86,7 +86,7 @@ export function ProductCard({
             <span className="shrink-0 text-[11px] uppercase tracking-wide text-ink-faint">{product.brand.name}</span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-[14px] font-semibold text-ink">
+            <span className="whitespace-nowrap text-[14px] font-semibold text-ink">
               {single ? (
                 <bdi>{formatMoney(product.price.min, locale)}</bdi>
               ) : (

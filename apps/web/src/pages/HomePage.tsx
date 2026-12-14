@@ -7,6 +7,7 @@ import { useWishlistToggle } from '../lib/wishlist';
 import { ProductGrid } from '../components/product/ProductGrid';
 import { LinkButton, Skeleton } from '../components/ui';
 import { formatMoney } from '../lib/money';
+import { SNAPSHOT_MODE, snapshotHero } from '../lib/snapshot';
 
 export function HomePage() {
   const { t, locale, dir } = useI18n();
@@ -61,7 +62,7 @@ export function HomePage() {
             className="relative overflow-hidden rounded-[28px] bg-sand-200"
           >
             <img
-              src="/img/hero-rail.jpg"
+              src={SNAPSHOT_MODE ? (snapshotHero() ?? '/img/hero-rail.jpg') : '/img/hero-rail.jpg'}
               alt={t('home.hero.title')}
               className="h-full w-full object-cover"
               width={1672}

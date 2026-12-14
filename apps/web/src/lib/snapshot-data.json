@@ -1,0 +1,1883 @@
+[
+ {
+  "key": "me",
+  "status": 200,
+  "body": {
+   "user": {
+    "id": "c2b6d1fc-0c66-4b13-bc24-469dc0d81ca1",
+    "email": "customer@nexastore.local",
+    "name": "عميل تجريبي",
+    "phone": null,
+    "role": "CUSTOMER",
+    "status": "ACTIVE",
+    "emailVerifiedAt": "2026-12-13T23:55:27.686Z",
+    "createdAt": "2026-12-13T23:55:27.687Z"
+   }
+  }
+ },
+ {
+  "key": "categories",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "6dc79e92-3508-4971-80e0-3050e8624ba2",
+     "name": "أحذية",
+     "slug": "shoes",
+     "description": "سنيكرز وأحذية كاجوال",
+     "isActive": true,
+     "productCount": 1,
+     "createdAt": "2026-12-13T23:55:27.690Z",
+     "updatedAt": "2026-12-14T00:02:26.622Z"
+    },
+    {
+     "id": "97a2a3c0-7795-4c8f-9bef-5d09b09815af",
+     "name": "إكسسوارات",
+     "slug": "accessories",
+     "description": "شنط وكابات وساعات",
+     "isActive": true,
+     "productCount": 1,
+     "createdAt": "2026-12-13T23:55:27.690Z",
+     "updatedAt": "2026-12-14T00:02:26.623Z"
+    },
+    {
+     "id": "7b55b6be-967e-4b0e-bc48-26ca7290a11e",
+     "name": "ملابس",
+     "slug": "clothing",
+     "description": "تيشيرتات وهوديز وقمصان قطنية",
+     "isActive": true,
+     "productCount": 2,
+     "createdAt": "2026-12-13T23:55:27.689Z",
+     "updatedAt": "2026-12-14T00:02:26.621Z"
+    }
+   ]
+  }
+ },
+ {
+  "key": "brands",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "eafdffb4-0076-405e-86d8-124e7bdda5f0",
+     "name": "أوريكس",
+     "slug": "oryx",
+     "isActive": true,
+     "productCount": 2,
+     "createdAt": "2026-12-13T23:55:27.691Z",
+     "updatedAt": "2026-12-14T00:02:26.624Z"
+    },
+    {
+     "id": "df29bdc4-9957-4fb0-8114-8665f6851468",
+     "name": "بيلا",
+     "slug": "bella",
+     "isActive": true,
+     "productCount": 2,
+     "createdAt": "2026-12-13T23:55:27.692Z",
+     "updatedAt": "2026-12-14T00:02:26.625Z"
+    }
+   ]
+  }
+ },
+ {
+  "key": "products",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "dc772cb2-75d2-4380-a262-75ed48031694",
+     "name": "شنطة توت قماش",
+     "slug": "canvas-tote-bag",
+     "sku": "NX-BAG-004",
+     "status": "ACTIVE",
+     "isFeatured": false,
+     "category": {
+      "id": "97a2a3c0-7795-4c8f-9bef-5d09b09815af",
+      "name": "إكسسوارات",
+      "slug": "accessories"
+     },
+     "brand": {
+      "id": "df29bdc4-9957-4fb0-8114-8665f6851468",
+      "name": "بيلا",
+      "slug": "bella"
+     },
+     "price": {
+      "currency": "EGP",
+      "min": "650.00",
+      "max": "670.00",
+      "onSale": false
+     },
+     "rating": {
+      "average": "0.00",
+      "count": 0
+     },
+     "inStock": true,
+     "primaryImage": {
+      "id": "c36a3744-0a3d-42a5-8f33-2f95e0533319",
+      "url": "/uploads/products/seed/canvas-tote-bag.png",
+      "alt": "شنطة توت قماش",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     },
+     "createdAt": "2026-12-13T23:55:27.789Z"
+    },
+    {
+     "id": "06c32d7c-b7b8-48a6-b411-7f658624ede9",
+     "name": "سنيكرز يومي",
+     "slug": "everyday-sneakers",
+     "sku": "NX-SNK-003",
+     "status": "ACTIVE",
+     "isFeatured": false,
+     "category": {
+      "id": "6dc79e92-3508-4971-80e0-3050e8624ba2",
+      "name": "أحذية",
+      "slug": "shoes"
+     },
+     "brand": {
+      "id": "df29bdc4-9957-4fb0-8114-8665f6851468",
+      "name": "بيلا",
+      "slug": "bella"
+     },
+     "price": {
+      "currency": "EGP",
+      "min": "1250.00",
+      "max": "1320.00",
+      "onSale": true
+     },
+     "rating": {
+      "average": "0.00",
+      "count": 0
+     },
+     "inStock": true,
+     "primaryImage": {
+      "id": "a5a66680-4cae-4657-82a5-a9df6954a151",
+      "url": "/uploads/products/seed/everyday-sneakers.png",
+      "alt": "سنيكرز يومي",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     },
+     "createdAt": "2026-12-13T23:55:27.767Z"
+    },
+    {
+     "id": "b2588feb-c09b-40b4-b441-133ce6987450",
+     "name": "هودي واسع بقبعة",
+     "slug": "oversized-hoodie",
+     "sku": "NX-HOD-002",
+     "status": "ACTIVE",
+     "isFeatured": true,
+     "category": {
+      "id": "7b55b6be-967e-4b0e-bc48-26ca7290a11e",
+      "name": "ملابس",
+      "slug": "clothing"
+     },
+     "brand": {
+      "id": "eafdffb4-0076-405e-86d8-124e7bdda5f0",
+      "name": "أوريكس",
+      "slug": "oryx"
+     },
+     "price": {
+      "currency": "EGP",
+      "min": "899.00",
+      "max": "949.00",
+      "onSale": false
+     },
+     "rating": {
+      "average": "0.00",
+      "count": 0
+     },
+     "inStock": true,
+     "primaryImage": {
+      "id": "d28341dc-e042-4c7b-8f6b-54e90d031de4",
+      "url": "/uploads/products/seed/oversized-hoodie.png",
+      "alt": "هودي واسع بقبعة",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     },
+     "createdAt": "2026-12-13T23:55:27.747Z"
+    },
+    {
+     "id": "3c2ca062-b93b-41f8-90bd-e7e0d97fa0ef",
+     "name": "تيشيرت قطن أساسي",
+     "slug": "basic-cotton-tee",
+     "sku": "NX-TEE-001",
+     "status": "ACTIVE",
+     "isFeatured": true,
+     "category": {
+      "id": "7b55b6be-967e-4b0e-bc48-26ca7290a11e",
+      "name": "ملابس",
+      "slug": "clothing"
+     },
+     "brand": {
+      "id": "eafdffb4-0076-405e-86d8-124e7bdda5f0",
+      "name": "أوريكس",
+      "slug": "oryx"
+     },
+     "price": {
+      "currency": "EGP",
+      "min": "399.00",
+      "max": "479.00",
+      "onSale": true
+     },
+     "rating": {
+      "average": "5.00",
+      "count": 1
+     },
+     "inStock": true,
+     "primaryImage": {
+      "id": "63a27fa2-1896-4609-8556-9a43d283eb06",
+      "url": "/uploads/products/seed/basic-cotton-tee.png",
+      "alt": "تيشيرت قطن أساسي",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     },
+     "createdAt": "2026-12-13T23:55:27.695Z"
+    }
+   ],
+   "page": 1,
+   "limit": 12,
+   "total": 4,
+   "totalPages": 1
+  }
+ },
+ {
+  "key": "featured",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "b2588feb-c09b-40b4-b441-133ce6987450",
+     "name": "هودي واسع بقبعة",
+     "slug": "oversized-hoodie",
+     "sku": "NX-HOD-002",
+     "status": "ACTIVE",
+     "isFeatured": true,
+     "category": {
+      "id": "7b55b6be-967e-4b0e-bc48-26ca7290a11e",
+      "name": "ملابس",
+      "slug": "clothing"
+     },
+     "brand": {
+      "id": "eafdffb4-0076-405e-86d8-124e7bdda5f0",
+      "name": "أوريكس",
+      "slug": "oryx"
+     },
+     "price": {
+      "currency": "EGP",
+      "min": "899.00",
+      "max": "949.00",
+      "onSale": false
+     },
+     "rating": {
+      "average": "0.00",
+      "count": 0
+     },
+     "inStock": true,
+     "primaryImage": {
+      "id": "d28341dc-e042-4c7b-8f6b-54e90d031de4",
+      "url": "/uploads/products/seed/oversized-hoodie.png",
+      "alt": "هودي واسع بقبعة",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     },
+     "createdAt": "2026-12-13T23:55:27.747Z"
+    },
+    {
+     "id": "3c2ca062-b93b-41f8-90bd-e7e0d97fa0ef",
+     "name": "تيشيرت قطن أساسي",
+     "slug": "basic-cotton-tee",
+     "sku": "NX-TEE-001",
+     "status": "ACTIVE",
+     "isFeatured": true,
+     "category": {
+      "id": "7b55b6be-967e-4b0e-bc48-26ca7290a11e",
+      "name": "ملابس",
+      "slug": "clothing"
+     },
+     "brand": {
+      "id": "eafdffb4-0076-405e-86d8-124e7bdda5f0",
+      "name": "أوريكس",
+      "slug": "oryx"
+     },
+     "price": {
+      "currency": "EGP",
+      "min": "399.00",
+      "max": "479.00",
+      "onSale": true
+     },
+     "rating": {
+      "average": "5.00",
+      "count": 1
+     },
+     "inStock": true,
+     "primaryImage": {
+      "id": "63a27fa2-1896-4609-8556-9a43d283eb06",
+      "url": "/uploads/products/seed/basic-cotton-tee.png",
+      "alt": "تيشيرت قطن أساسي",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     },
+     "createdAt": "2026-12-13T23:55:27.695Z"
+    }
+   ]
+  }
+ },
+ {
+  "key": "best-sellers",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "3c2ca062-b93b-41f8-90bd-e7e0d97fa0ef",
+     "name": "تيشيرت قطن أساسي",
+     "slug": "basic-cotton-tee",
+     "sku": "NX-TEE-001",
+     "status": "ACTIVE",
+     "isFeatured": true,
+     "category": {
+      "id": "7b55b6be-967e-4b0e-bc48-26ca7290a11e",
+      "name": "ملابس",
+      "slug": "clothing"
+     },
+     "brand": {
+      "id": "eafdffb4-0076-405e-86d8-124e7bdda5f0",
+      "name": "أوريكس",
+      "slug": "oryx"
+     },
+     "price": {
+      "currency": "EGP",
+      "min": "399.00",
+      "max": "479.00",
+      "onSale": true
+     },
+     "rating": {
+      "average": "5.00",
+      "count": 1
+     },
+     "inStock": true,
+     "primaryImage": {
+      "id": "63a27fa2-1896-4609-8556-9a43d283eb06",
+      "url": "/uploads/products/seed/basic-cotton-tee.png",
+      "alt": "تيشيرت قطن أساسي",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     },
+     "createdAt": "2026-12-13T23:55:27.695Z"
+    },
+    {
+     "id": "b2588feb-c09b-40b4-b441-133ce6987450",
+     "name": "هودي واسع بقبعة",
+     "slug": "oversized-hoodie",
+     "sku": "NX-HOD-002",
+     "status": "ACTIVE",
+     "isFeatured": true,
+     "category": {
+      "id": "7b55b6be-967e-4b0e-bc48-26ca7290a11e",
+      "name": "ملابس",
+      "slug": "clothing"
+     },
+     "brand": {
+      "id": "eafdffb4-0076-405e-86d8-124e7bdda5f0",
+      "name": "أوريكس",
+      "slug": "oryx"
+     },
+     "price": {
+      "currency": "EGP",
+      "min": "899.00",
+      "max": "949.00",
+      "onSale": false
+     },
+     "rating": {
+      "average": "0.00",
+      "count": 0
+     },
+     "inStock": true,
+     "primaryImage": {
+      "id": "d28341dc-e042-4c7b-8f6b-54e90d031de4",
+      "url": "/uploads/products/seed/oversized-hoodie.png",
+      "alt": "هودي واسع بقبعة",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     },
+     "createdAt": "2026-12-13T23:55:27.747Z"
+    },
+    {
+     "id": "06c32d7c-b7b8-48a6-b411-7f658624ede9",
+     "name": "سنيكرز يومي",
+     "slug": "everyday-sneakers",
+     "sku": "NX-SNK-003",
+     "status": "ACTIVE",
+     "isFeatured": false,
+     "category": {
+      "id": "6dc79e92-3508-4971-80e0-3050e8624ba2",
+      "name": "أحذية",
+      "slug": "shoes"
+     },
+     "brand": {
+      "id": "df29bdc4-9957-4fb0-8114-8665f6851468",
+      "name": "بيلا",
+      "slug": "bella"
+     },
+     "price": {
+      "currency": "EGP",
+      "min": "1250.00",
+      "max": "1320.00",
+      "onSale": true
+     },
+     "rating": {
+      "average": "0.00",
+      "count": 0
+     },
+     "inStock": true,
+     "primaryImage": {
+      "id": "a5a66680-4cae-4657-82a5-a9df6954a151",
+      "url": "/uploads/products/seed/everyday-sneakers.png",
+      "alt": "سنيكرز يومي",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     },
+     "createdAt": "2026-12-13T23:55:27.767Z"
+    },
+    {
+     "id": "dc772cb2-75d2-4380-a262-75ed48031694",
+     "name": "شنطة توت قماش",
+     "slug": "canvas-tote-bag",
+     "sku": "NX-BAG-004",
+     "status": "ACTIVE",
+     "isFeatured": false,
+     "category": {
+      "id": "97a2a3c0-7795-4c8f-9bef-5d09b09815af",
+      "name": "إكسسوارات",
+      "slug": "accessories"
+     },
+     "brand": {
+      "id": "df29bdc4-9957-4fb0-8114-8665f6851468",
+      "name": "بيلا",
+      "slug": "bella"
+     },
+     "price": {
+      "currency": "EGP",
+      "min": "650.00",
+      "max": "670.00",
+      "onSale": false
+     },
+     "rating": {
+      "average": "0.00",
+      "count": 0
+     },
+     "inStock": true,
+     "primaryImage": {
+      "id": "c36a3744-0a3d-42a5-8f33-2f95e0533319",
+      "url": "/uploads/products/seed/canvas-tote-bag.png",
+      "alt": "شنطة توت قماش",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     },
+     "createdAt": "2026-12-13T23:55:27.789Z"
+    }
+   ]
+  }
+ },
+ {
+  "key": "product:oversized-hoodie",
+  "status": 200,
+  "body": {
+   "product": {
+    "id": "b2588feb-c09b-40b4-b441-133ce6987450",
+    "name": "هودي واسع بقبعة",
+    "slug": "oversized-hoodie",
+    "sku": "NX-HOD-002",
+    "description": "هودي قطن ثقيل بقصة واسعة وجيب أمامي وقبعة مزدوجة.",
+    "status": "ACTIVE",
+    "isFeatured": true,
+    "category": {
+     "id": "7b55b6be-967e-4b0e-bc48-26ca7290a11e",
+     "name": "ملابس",
+     "slug": "clothing"
+    },
+    "brand": {
+     "id": "eafdffb4-0076-405e-86d8-124e7bdda5f0",
+     "name": "أوريكس",
+     "slug": "oryx"
+    },
+    "price": {
+     "currency": "EGP",
+     "min": "899.00",
+     "max": "949.00",
+     "onSale": false
+    },
+    "rating": {
+     "average": "0.00",
+     "count": 0
+    },
+    "unitsSold": 1,
+    "images": [
+     {
+      "id": "d28341dc-e042-4c7b-8f6b-54e90d031de4",
+      "url": "/uploads/products/seed/oversized-hoodie.png",
+      "alt": "هودي واسع بقبعة",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     }
+    ],
+    "options": [
+     {
+      "name": "اللون",
+      "values": [
+       "بيج",
+       "كحلي"
+      ]
+     },
+     {
+      "name": "المقاس",
+      "values": [
+       "M",
+       "L",
+       "XL"
+      ]
+     }
+    ],
+    "variants": [
+     {
+      "id": "e7ac83e1-08b2-472c-a02c-ff32a9558ae7",
+      "sku": "NX-HOD-002-بيج-M",
+      "price": "899.00",
+      "salePrice": null,
+      "effectivePrice": "899.00",
+      "stockOnHand": 12,
+      "available": 12,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "بيج / M",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "بيج"
+       },
+       {
+        "option": "المقاس",
+        "value": "M"
+       }
+      ]
+     },
+     {
+      "id": "b9da64de-af2f-4f01-80aa-25a6b8e345b2",
+      "sku": "NX-HOD-002-بيج-L",
+      "price": "909.00",
+      "salePrice": null,
+      "effectivePrice": "909.00",
+      "stockOnHand": 4,
+      "available": 4,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "بيج / L",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "بيج"
+       },
+       {
+        "option": "المقاس",
+        "value": "L"
+       }
+      ]
+     },
+     {
+      "id": "0534971d-1e0e-4631-92b4-2a52b12d75ac",
+      "sku": "NX-HOD-002-بيج-XL",
+      "price": "919.00",
+      "salePrice": null,
+      "effectivePrice": "919.00",
+      "stockOnHand": 0,
+      "available": 0,
+      "lowStockThreshold": 5,
+      "inStock": false,
+      "isActive": true,
+      "imageId": null,
+      "label": "بيج / XL",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "بيج"
+       },
+       {
+        "option": "المقاس",
+        "value": "XL"
+       }
+      ]
+     },
+     {
+      "id": "f1a1fe51-5395-42a2-8394-0e9736eb9444",
+      "sku": "NX-HOD-002-كحلي-M",
+      "price": "929.00",
+      "salePrice": null,
+      "effectivePrice": "929.00",
+      "stockOnHand": 25,
+      "available": 25,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "كحلي / M",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "كحلي"
+       },
+       {
+        "option": "المقاس",
+        "value": "M"
+       }
+      ]
+     },
+     {
+      "id": "04357b21-013f-4f17-955b-b550487fe988",
+      "sku": "NX-HOD-002-كحلي-L",
+      "price": "939.00",
+      "salePrice": null,
+      "effectivePrice": "939.00",
+      "stockOnHand": 8,
+      "available": 8,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "كحلي / L",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "كحلي"
+       },
+       {
+        "option": "المقاس",
+        "value": "L"
+       }
+      ]
+     },
+     {
+      "id": "8ac6ae15-51f8-4be7-a19a-d13c2c84b8c9",
+      "sku": "NX-HOD-002-كحلي-XL",
+      "price": "949.00",
+      "salePrice": null,
+      "effectivePrice": "949.00",
+      "stockOnHand": 2,
+      "available": 2,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "كحلي / XL",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "كحلي"
+       },
+       {
+        "option": "المقاس",
+        "value": "XL"
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-13T23:55:27.747Z",
+    "updatedAt": "2026-12-14T00:02:26.678Z"
+   }
+  }
+ },
+ {
+  "key": "reviews:oversized-hoodie",
+  "status": 200,
+  "body": {
+   "summary": {
+    "average": "0.00",
+    "count": 0,
+    "distribution": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0
+    }
+   },
+   "items": [],
+   "page": 1,
+   "limit": 5,
+   "total": 0,
+   "totalPages": 0
+  }
+ },
+ {
+  "key": "related:oversized-hoodie",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "3c2ca062-b93b-41f8-90bd-e7e0d97fa0ef",
+     "name": "تيشيرت قطن أساسي",
+     "slug": "basic-cotton-tee",
+     "sku": "NX-TEE-001",
+     "status": "ACTIVE",
+     "isFeatured": true,
+     "category": {
+      "id": "7b55b6be-967e-4b0e-bc48-26ca7290a11e",
+      "name": "ملابس",
+      "slug": "clothing"
+     },
+     "brand": {
+      "id": "eafdffb4-0076-405e-86d8-124e7bdda5f0",
+      "name": "أوريكس",
+      "slug": "oryx"
+     },
+     "price": {
+      "currency": "EGP",
+      "min": "399.00",
+      "max": "479.00",
+      "onSale": true
+     },
+     "rating": {
+      "average": "5.00",
+      "count": 1
+     },
+     "inStock": true,
+     "primaryImage": {
+      "id": "63a27fa2-1896-4609-8556-9a43d283eb06",
+      "url": "/uploads/products/seed/basic-cotton-tee.png",
+      "alt": "تيشيرت قطن أساسي",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     },
+     "createdAt": "2026-12-13T23:55:27.695Z"
+    }
+   ]
+  }
+ },
+ {
+  "key": "product:basic-cotton-tee",
+  "status": 200,
+  "body": {
+   "product": {
+    "id": "3c2ca062-b93b-41f8-90bd-e7e0d97fa0ef",
+    "name": "تيشيرت قطن أساسي",
+    "slug": "basic-cotton-tee",
+    "sku": "NX-TEE-001",
+    "description": "تيشيرت قطن ١٠٠٪ بقصة مستقيمة، مناسب للاستخدام اليومي.",
+    "status": "ACTIVE",
+    "isFeatured": true,
+    "category": {
+     "id": "7b55b6be-967e-4b0e-bc48-26ca7290a11e",
+     "name": "ملابس",
+     "slug": "clothing"
+    },
+    "brand": {
+     "id": "eafdffb4-0076-405e-86d8-124e7bdda5f0",
+     "name": "أوريكس",
+     "slug": "oryx"
+    },
+    "price": {
+     "currency": "EGP",
+     "min": "399.00",
+     "max": "479.00",
+     "onSale": true
+    },
+    "rating": {
+     "average": "5.00",
+     "count": 1
+    },
+    "unitsSold": 1,
+    "images": [
+     {
+      "id": "63a27fa2-1896-4609-8556-9a43d283eb06",
+      "url": "/uploads/products/seed/basic-cotton-tee.png",
+      "alt": "تيشيرت قطن أساسي",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     }
+    ],
+    "options": [
+     {
+      "name": "اللون",
+      "values": [
+       "أبيض",
+       "أسود",
+       "رمادي"
+      ]
+     },
+     {
+      "name": "المقاس",
+      "values": [
+       "S",
+       "M",
+       "L"
+      ]
+     }
+    ],
+    "variants": [
+     {
+      "id": "b0cb75fd-0ddb-48d4-91b9-22eb3f67d5d9",
+      "sku": "NX-TEE-001-أبيض-S",
+      "price": "499.00",
+      "salePrice": "399.00",
+      "effectivePrice": "399.00",
+      "stockOnHand": 12,
+      "available": 12,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أبيض / S",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أبيض"
+       },
+       {
+        "option": "المقاس",
+        "value": "S"
+       }
+      ]
+     },
+     {
+      "id": "9eb2155b-9cef-46db-9307-4fcfd3cdbad2",
+      "sku": "NX-TEE-001-أبيض-M",
+      "price": "509.00",
+      "salePrice": "409.00",
+      "effectivePrice": "409.00",
+      "stockOnHand": 4,
+      "available": 4,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أبيض / M",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أبيض"
+       },
+       {
+        "option": "المقاس",
+        "value": "M"
+       }
+      ]
+     },
+     {
+      "id": "87fe5b60-2713-4b43-9a18-906e28c13abe",
+      "sku": "NX-TEE-001-أبيض-L",
+      "price": "519.00",
+      "salePrice": "419.00",
+      "effectivePrice": "419.00",
+      "stockOnHand": 0,
+      "available": 0,
+      "lowStockThreshold": 5,
+      "inStock": false,
+      "isActive": true,
+      "imageId": null,
+      "label": "أبيض / L",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أبيض"
+       },
+       {
+        "option": "المقاس",
+        "value": "L"
+       }
+      ]
+     },
+     {
+      "id": "c09ed6c2-0d56-49fb-86ce-2dc331a6799c",
+      "sku": "NX-TEE-001-أسود-S",
+      "price": "529.00",
+      "salePrice": "429.00",
+      "effectivePrice": "429.00",
+      "stockOnHand": 25,
+      "available": 25,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أسود / S",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أسود"
+       },
+       {
+        "option": "المقاس",
+        "value": "S"
+       }
+      ]
+     },
+     {
+      "id": "e6a26772-4161-4d96-8eec-2445cd8bf24d",
+      "sku": "NX-TEE-001-أسود-M",
+      "price": "539.00",
+      "salePrice": "439.00",
+      "effectivePrice": "439.00",
+      "stockOnHand": 8,
+      "available": 8,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أسود / M",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أسود"
+       },
+       {
+        "option": "المقاس",
+        "value": "M"
+       }
+      ]
+     },
+     {
+      "id": "479fd914-918b-49a7-a478-568d1ac0c3ac",
+      "sku": "NX-TEE-001-أسود-L",
+      "price": "549.00",
+      "salePrice": "449.00",
+      "effectivePrice": "449.00",
+      "stockOnHand": 2,
+      "available": 2,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أسود / L",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أسود"
+       },
+       {
+        "option": "المقاس",
+        "value": "L"
+       }
+      ]
+     },
+     {
+      "id": "17798ad3-05b5-49b7-a0cc-7080fba4cb37",
+      "sku": "NX-TEE-001-رمادي-S",
+      "price": "559.00",
+      "salePrice": "459.00",
+      "effectivePrice": "459.00",
+      "stockOnHand": 17,
+      "available": 17,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "رمادي / S",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "رمادي"
+       },
+       {
+        "option": "المقاس",
+        "value": "S"
+       }
+      ]
+     },
+     {
+      "id": "fe61c131-8bde-4e01-95e9-d0ec837eb5de",
+      "sku": "NX-TEE-001-رمادي-M",
+      "price": "569.00",
+      "salePrice": "469.00",
+      "effectivePrice": "469.00",
+      "stockOnHand": 30,
+      "available": 30,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "رمادي / M",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "رمادي"
+       },
+       {
+        "option": "المقاس",
+        "value": "M"
+       }
+      ]
+     },
+     {
+      "id": "aca57030-95ab-42d3-b412-051b04d270b4",
+      "sku": "NX-TEE-001-رمادي-L",
+      "price": "579.00",
+      "salePrice": "479.00",
+      "effectivePrice": "479.00",
+      "stockOnHand": 6,
+      "available": 6,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "رمادي / L",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "رمادي"
+       },
+       {
+        "option": "المقاس",
+        "value": "L"
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-13T23:55:27.695Z",
+    "updatedAt": "2026-12-14T00:02:26.628Z"
+   }
+  }
+ },
+ {
+  "key": "reviews:basic-cotton-tee",
+  "status": 200,
+  "body": {
+   "summary": {
+    "average": "5.00",
+    "count": 1,
+    "distribution": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 1
+    }
+   },
+   "items": [
+    {
+     "id": "f31cdb2b-3094-4d08-96d6-84e45f0e50d8",
+     "rating": 5,
+     "body": "قطن ناعم ومقاس مظبوط، والتوصيل وصل قبل الميعاد بيومين.",
+     "state": "PUBLISHED",
+     "author": "عميل تجريبي",
+     "verifiedPurchase": true,
+     "createdAt": "2026-12-13T23:55:27.815Z",
+     "updatedAt": "2026-12-13T23:55:27.815Z"
+    }
+   ],
+   "page": 1,
+   "limit": 5,
+   "total": 1,
+   "totalPages": 1
+  }
+ },
+ {
+  "key": "related:basic-cotton-tee",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "b2588feb-c09b-40b4-b441-133ce6987450",
+     "name": "هودي واسع بقبعة",
+     "slug": "oversized-hoodie",
+     "sku": "NX-HOD-002",
+     "status": "ACTIVE",
+     "isFeatured": true,
+     "category": {
+      "id": "7b55b6be-967e-4b0e-bc48-26ca7290a11e",
+      "name": "ملابس",
+      "slug": "clothing"
+     },
+     "brand": {
+      "id": "eafdffb4-0076-405e-86d8-124e7bdda5f0",
+      "name": "أوريكس",
+      "slug": "oryx"
+     },
+     "price": {
+      "currency": "EGP",
+      "min": "899.00",
+      "max": "949.00",
+      "onSale": false
+     },
+     "rating": {
+      "average": "0.00",
+      "count": 0
+     },
+     "inStock": true,
+     "primaryImage": {
+      "id": "d28341dc-e042-4c7b-8f6b-54e90d031de4",
+      "url": "/uploads/products/seed/oversized-hoodie.png",
+      "alt": "هودي واسع بقبعة",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     },
+     "createdAt": "2026-12-13T23:55:27.747Z"
+    }
+   ]
+  }
+ },
+ {
+  "key": "product:everyday-sneakers",
+  "status": 200,
+  "body": {
+   "product": {
+    "id": "06c32d7c-b7b8-48a6-b411-7f658624ede9",
+    "name": "سنيكرز يومي",
+    "slug": "everyday-sneakers",
+    "sku": "NX-SNK-003",
+    "description": "سنيكرز خفيف بنعل مطاطي مرن، مريح للمشي الطويل.",
+    "status": "ACTIVE",
+    "isFeatured": false,
+    "category": {
+     "id": "6dc79e92-3508-4971-80e0-3050e8624ba2",
+     "name": "أحذية",
+     "slug": "shoes"
+    },
+    "brand": {
+     "id": "df29bdc4-9957-4fb0-8114-8665f6851468",
+     "name": "بيلا",
+     "slug": "bella"
+    },
+    "price": {
+     "currency": "EGP",
+     "min": "1250.00",
+     "max": "1320.00",
+     "onSale": true
+    },
+    "rating": {
+     "average": "0.00",
+     "count": 0
+    },
+    "unitsSold": 0,
+    "images": [
+     {
+      "id": "a5a66680-4cae-4657-82a5-a9df6954a151",
+      "url": "/uploads/products/seed/everyday-sneakers.png",
+      "alt": "سنيكرز يومي",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     }
+    ],
+    "options": [
+     {
+      "name": "اللون",
+      "values": [
+       "أبيض",
+       "أسود"
+      ]
+     },
+     {
+      "name": "المقاس",
+      "values": [
+       "40",
+       "41",
+       "42",
+       "43"
+      ]
+     }
+    ],
+    "variants": [
+     {
+      "id": "6d3e0067-21b5-4cff-9151-73585357d94e",
+      "sku": "NX-SNK-003-أبيض-40",
+      "price": "1450.00",
+      "salePrice": "1250.00",
+      "effectivePrice": "1250.00",
+      "stockOnHand": 12,
+      "available": 12,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أبيض / 40",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أبيض"
+       },
+       {
+        "option": "المقاس",
+        "value": "40"
+       }
+      ]
+     },
+     {
+      "id": "1a3d0c85-b6e2-4e6f-abac-34472dbbb3a7",
+      "sku": "NX-SNK-003-أبيض-41",
+      "price": "1460.00",
+      "salePrice": "1260.00",
+      "effectivePrice": "1260.00",
+      "stockOnHand": 4,
+      "available": 4,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أبيض / 41",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أبيض"
+       },
+       {
+        "option": "المقاس",
+        "value": "41"
+       }
+      ]
+     },
+     {
+      "id": "192cb0b0-ca49-4772-8910-a651f311dad9",
+      "sku": "NX-SNK-003-أبيض-42",
+      "price": "1470.00",
+      "salePrice": "1270.00",
+      "effectivePrice": "1270.00",
+      "stockOnHand": 0,
+      "available": 0,
+      "lowStockThreshold": 5,
+      "inStock": false,
+      "isActive": true,
+      "imageId": null,
+      "label": "أبيض / 42",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أبيض"
+       },
+       {
+        "option": "المقاس",
+        "value": "42"
+       }
+      ]
+     },
+     {
+      "id": "746a98c6-c889-420e-9a2e-8dfdbe0e9fae",
+      "sku": "NX-SNK-003-أبيض-43",
+      "price": "1480.00",
+      "salePrice": "1280.00",
+      "effectivePrice": "1280.00",
+      "stockOnHand": 25,
+      "available": 25,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أبيض / 43",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أبيض"
+       },
+       {
+        "option": "المقاس",
+        "value": "43"
+       }
+      ]
+     },
+     {
+      "id": "e0d37ebf-a712-4a65-aa93-ca72d6d915f8",
+      "sku": "NX-SNK-003-أسود-40",
+      "price": "1490.00",
+      "salePrice": "1290.00",
+      "effectivePrice": "1290.00",
+      "stockOnHand": 8,
+      "available": 8,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أسود / 40",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أسود"
+       },
+       {
+        "option": "المقاس",
+        "value": "40"
+       }
+      ]
+     },
+     {
+      "id": "bd4552ed-4bba-423c-aab8-f8f975bd3018",
+      "sku": "NX-SNK-003-أسود-41",
+      "price": "1500.00",
+      "salePrice": "1300.00",
+      "effectivePrice": "1300.00",
+      "stockOnHand": 2,
+      "available": 2,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أسود / 41",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أسود"
+       },
+       {
+        "option": "المقاس",
+        "value": "41"
+       }
+      ]
+     },
+     {
+      "id": "57587f29-d184-47bc-85b7-f7c92646b732",
+      "sku": "NX-SNK-003-أسود-42",
+      "price": "1510.00",
+      "salePrice": "1310.00",
+      "effectivePrice": "1310.00",
+      "stockOnHand": 17,
+      "available": 17,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أسود / 42",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أسود"
+       },
+       {
+        "option": "المقاس",
+        "value": "42"
+       }
+      ]
+     },
+     {
+      "id": "9d54f41f-6398-4c7d-9d30-2e98c60ad5ad",
+      "sku": "NX-SNK-003-أسود-43",
+      "price": "1520.00",
+      "salePrice": "1320.00",
+      "effectivePrice": "1320.00",
+      "stockOnHand": 30,
+      "available": 30,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أسود / 43",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أسود"
+       },
+       {
+        "option": "المقاس",
+        "value": "43"
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-13T23:55:27.767Z",
+    "updatedAt": "2026-12-14T00:02:26.699Z"
+   }
+  }
+ },
+ {
+  "key": "reviews:everyday-sneakers",
+  "status": 200,
+  "body": {
+   "summary": {
+    "average": "0.00",
+    "count": 0,
+    "distribution": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0
+    }
+   },
+   "items": [],
+   "page": 1,
+   "limit": 5,
+   "total": 0,
+   "totalPages": 0
+  }
+ },
+ {
+  "key": "related:everyday-sneakers",
+  "status": 200,
+  "body": {
+   "items": []
+  }
+ },
+ {
+  "key": "product:canvas-tote-bag",
+  "status": 200,
+  "body": {
+   "product": {
+    "id": "dc772cb2-75d2-4380-a262-75ed48031694",
+    "name": "شنطة توت قماش",
+    "slug": "canvas-tote-bag",
+    "sku": "NX-BAG-004",
+    "description": "شنطة قماش سميك بحزام كتف طويل وجيب داخلي صغير.",
+    "status": "ACTIVE",
+    "isFeatured": false,
+    "category": {
+     "id": "97a2a3c0-7795-4c8f-9bef-5d09b09815af",
+     "name": "إكسسوارات",
+     "slug": "accessories"
+    },
+    "brand": {
+     "id": "df29bdc4-9957-4fb0-8114-8665f6851468",
+     "name": "بيلا",
+     "slug": "bella"
+    },
+    "price": {
+     "currency": "EGP",
+     "min": "650.00",
+     "max": "670.00",
+     "onSale": false
+    },
+    "rating": {
+     "average": "0.00",
+     "count": 0
+    },
+    "unitsSold": 0,
+    "images": [
+     {
+      "id": "c36a3744-0a3d-42a5-8f33-2f95e0533319",
+      "url": "/uploads/products/seed/canvas-tote-bag.png",
+      "alt": "شنطة توت قماش",
+      "width": 800,
+      "height": 800,
+      "position": 0
+     }
+    ],
+    "options": [
+     {
+      "name": "اللون",
+      "values": [
+       "بيج",
+       "أسود",
+       "زيتي"
+      ]
+     }
+    ],
+    "variants": [
+     {
+      "id": "c3ec0af7-a6fa-41e5-8443-9f721158951b",
+      "sku": "NX-BAG-004-بيج",
+      "price": "650.00",
+      "salePrice": null,
+      "effectivePrice": "650.00",
+      "stockOnHand": 12,
+      "available": 12,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "بيج",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "بيج"
+       }
+      ]
+     },
+     {
+      "id": "75fee4d1-a1fe-495a-bc74-c49306c3c9f7",
+      "sku": "NX-BAG-004-أسود",
+      "price": "660.00",
+      "salePrice": null,
+      "effectivePrice": "660.00",
+      "stockOnHand": 4,
+      "available": 4,
+      "lowStockThreshold": 5,
+      "inStock": true,
+      "isActive": true,
+      "imageId": null,
+      "label": "أسود",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "أسود"
+       }
+      ]
+     },
+     {
+      "id": "479e0ab2-aa71-4fce-8d1b-0e3f261a75a0",
+      "sku": "NX-BAG-004-زيتي",
+      "price": "670.00",
+      "salePrice": null,
+      "effectivePrice": "670.00",
+      "stockOnHand": 0,
+      "available": 0,
+      "lowStockThreshold": 5,
+      "inStock": false,
+      "isActive": true,
+      "imageId": null,
+      "label": "زيتي",
+      "optionValues": [
+       {
+        "option": "اللون",
+        "value": "زيتي"
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-13T23:55:27.789Z",
+    "updatedAt": "2026-12-14T00:02:26.721Z"
+   }
+  }
+ },
+ {
+  "key": "reviews:canvas-tote-bag",
+  "status": 200,
+  "body": {
+   "summary": {
+    "average": "0.00",
+    "count": 0,
+    "distribution": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0
+    }
+   },
+   "items": [],
+   "page": 1,
+   "limit": 5,
+   "total": 0,
+   "totalPages": 0
+  }
+ },
+ {
+  "key": "related:canvas-tote-bag",
+  "status": 200,
+  "body": {
+   "items": []
+  }
+ },
+ {
+  "key": "orders",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "30bc18e9-0521-4584-8878-ed68c50632fc",
+     "number": "NX-DEMO-0001",
+     "status": "DELIVERED",
+     "paymentMethod": "COD",
+     "paymentState": null,
+     "placedAt": "2026-11-22T23:55:27.809Z",
+     "itemCount": 2,
+     "total": "1298.00",
+     "currency": "EGP",
+     "customerName": "عميل تجريبي",
+     "customerEmail": "customer@nexastore.local"
+    }
+   ],
+   "page": 1,
+   "limit": 20,
+   "total": 1,
+   "totalPages": 1
+  }
+ },
+ {
+  "key": "addresses",
+  "status": 200,
+  "body": {
+   "items": []
+  }
+ },
+ {
+  "key": "wishlist",
+  "status": 200,
+  "body": {
+   "items": []
+  }
+ },
+ {
+  "key": "my-reviews",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "f31cdb2b-3094-4d08-96d6-84e45f0e50d8",
+     "rating": 5,
+     "body": "قطن ناعم ومقاس مظبوط، والتوصيل وصل قبل الميعاد بيومين.",
+     "state": "PUBLISHED",
+     "author": "عميل تجريبي",
+     "verifiedPurchase": true,
+     "createdAt": "2026-12-13T23:55:27.815Z",
+     "updatedAt": "2026-12-13T23:55:27.815Z",
+     "product": {
+      "name": "تيشيرت قطن أساسي",
+      "slug": "basic-cotton-tee"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "key": "cart-add-1",
+  "status": 200,
+  "body": {
+   "cart": {
+    "id": "2f2ab561-b229-4908-b38a-bd4dad2059a4",
+    "owner": "customer",
+    "items": [
+     {
+      "id": "c13a33ea-0495-4f5f-833f-7149603535a4",
+      "variantId": "e7ac83e1-08b2-472c-a02c-ff32a9558ae7",
+      "productId": "b2588feb-c09b-40b4-b441-133ce6987450",
+      "product": {
+       "id": "b2588feb-c09b-40b4-b441-133ce6987450",
+       "name": "هودي واسع بقبعة",
+       "slug": "oversized-hoodie"
+      },
+      "variant": {
+       "id": "e7ac83e1-08b2-472c-a02c-ff32a9558ae7",
+       "sku": "NX-HOD-002-بيج-M",
+       "label": "بيج / M",
+       "optionValues": [
+        {
+         "option": "اللون",
+         "value": "بيج"
+        },
+        {
+         "option": "المقاس",
+         "value": "M"
+        }
+       ]
+      },
+      "image": {
+       "url": "/uploads/products/seed/oversized-hoodie.png",
+       "alt": "هودي واسع بقبعة"
+      },
+      "listPrice": "899.00",
+      "unitPrice": "899.00",
+      "quantity": 1,
+      "lineTotal": "899.00",
+      "available": 12,
+      "inStock": true,
+      "issue": null
+     }
+    ],
+    "coupon": null,
+    "totals": {
+     "currency": "EGP",
+     "itemCount": 1,
+     "subtotal": "899.00",
+     "discount": "0.00",
+     "shipping": "50.00",
+     "total": "949.00",
+     "freeShipping": false,
+     "freeShippingThreshold": "1000.00"
+    },
+    "updatedAt": "2026-12-14T00:12:16.867Z"
+   }
+  }
+ },
+ {
+  "key": "cart-add-2",
+  "status": 200,
+  "body": {
+   "cart": {
+    "id": "2f2ab561-b229-4908-b38a-bd4dad2059a4",
+    "owner": "customer",
+    "items": [
+     {
+      "id": "c13a33ea-0495-4f5f-833f-7149603535a4",
+      "variantId": "e7ac83e1-08b2-472c-a02c-ff32a9558ae7",
+      "productId": "b2588feb-c09b-40b4-b441-133ce6987450",
+      "product": {
+       "id": "b2588feb-c09b-40b4-b441-133ce6987450",
+       "name": "هودي واسع بقبعة",
+       "slug": "oversized-hoodie"
+      },
+      "variant": {
+       "id": "e7ac83e1-08b2-472c-a02c-ff32a9558ae7",
+       "sku": "NX-HOD-002-بيج-M",
+       "label": "بيج / M",
+       "optionValues": [
+        {
+         "option": "اللون",
+         "value": "بيج"
+        },
+        {
+         "option": "المقاس",
+         "value": "M"
+        }
+       ]
+      },
+      "image": {
+       "url": "/uploads/products/seed/oversized-hoodie.png",
+       "alt": "هودي واسع بقبعة"
+      },
+      "listPrice": "899.00",
+      "unitPrice": "899.00",
+      "quantity": 1,
+      "lineTotal": "899.00",
+      "available": 12,
+      "inStock": true,
+      "issue": null
+     },
+     {
+      "id": "3e8d57c5-56da-4aa0-94d1-512e9e3bb637",
+      "variantId": "b0cb75fd-0ddb-48d4-91b9-22eb3f67d5d9",
+      "productId": "3c2ca062-b93b-41f8-90bd-e7e0d97fa0ef",
+      "product": {
+       "id": "3c2ca062-b93b-41f8-90bd-e7e0d97fa0ef",
+       "name": "تيشيرت قطن أساسي",
+       "slug": "basic-cotton-tee"
+      },
+      "variant": {
+       "id": "b0cb75fd-0ddb-48d4-91b9-22eb3f67d5d9",
+       "sku": "NX-TEE-001-أبيض-S",
+       "label": "أبيض / S",
+       "optionValues": [
+        {
+         "option": "اللون",
+         "value": "أبيض"
+        },
+        {
+         "option": "المقاس",
+         "value": "S"
+        }
+       ]
+      },
+      "image": {
+       "url": "/uploads/products/seed/basic-cotton-tee.png",
+       "alt": "تيشيرت قطن أساسي"
+      },
+      "listPrice": "499.00",
+      "unitPrice": "399.00",
+      "quantity": 2,
+      "lineTotal": "798.00",
+      "available": 12,
+      "inStock": true,
+      "issue": null
+     }
+    ],
+    "coupon": null,
+    "totals": {
+     "currency": "EGP",
+     "itemCount": 3,
+     "subtotal": "1697.00",
+     "discount": "0.00",
+     "shipping": "0.00",
+     "total": "1697.00",
+     "freeShipping": true,
+     "freeShippingThreshold": "1000.00"
+    },
+    "updatedAt": "2026-12-14T00:12:16.877Z"
+   }
+  }
+ },
+ {
+  "key": "cart",
+  "status": 200,
+  "body": {
+   "cart": {
+    "id": "2f2ab561-b229-4908-b38a-bd4dad2059a4",
+    "owner": "customer",
+    "items": [
+     {
+      "id": "c13a33ea-0495-4f5f-833f-7149603535a4",
+      "variantId": "e7ac83e1-08b2-472c-a02c-ff32a9558ae7",
+      "productId": "b2588feb-c09b-40b4-b441-133ce6987450",
+      "product": {
+       "id": "b2588feb-c09b-40b4-b441-133ce6987450",
+       "name": "هودي واسع بقبعة",
+       "slug": "oversized-hoodie"
+      },
+      "variant": {
+       "id": "e7ac83e1-08b2-472c-a02c-ff32a9558ae7",
+       "sku": "NX-HOD-002-بيج-M",
+       "label": "بيج / M",
+       "optionValues": [
+        {
+         "option": "اللون",
+         "value": "بيج"
+        },
+        {
+         "option": "المقاس",
+         "value": "M"
+        }
+       ]
+      },
+      "image": {
+       "url": "/uploads/products/seed/oversized-hoodie.png",
+       "alt": "هودي واسع بقبعة"
+      },
+      "listPrice": "899.00",
+      "unitPrice": "899.00",
+      "quantity": 1,
+      "lineTotal": "899.00",
+      "available": 12,
+      "inStock": true,
+      "issue": null
+     },
+     {
+      "id": "3e8d57c5-56da-4aa0-94d1-512e9e3bb637",
+      "variantId": "b0cb75fd-0ddb-48d4-91b9-22eb3f67d5d9",
+      "productId": "3c2ca062-b93b-41f8-90bd-e7e0d97fa0ef",
+      "product": {
+       "id": "3c2ca062-b93b-41f8-90bd-e7e0d97fa0ef",
+       "name": "تيشيرت قطن أساسي",
+       "slug": "basic-cotton-tee"
+      },
+      "variant": {
+       "id": "b0cb75fd-0ddb-48d4-91b9-22eb3f67d5d9",
+       "sku": "NX-TEE-001-أبيض-S",
+       "label": "أبيض / S",
+       "optionValues": [
+        {
+         "option": "اللون",
+         "value": "أبيض"
+        },
+        {
+         "option": "المقاس",
+         "value": "S"
+        }
+       ]
+      },
+      "image": {
+       "url": "/uploads/products/seed/basic-cotton-tee.png",
+       "alt": "تيشيرت قطن أساسي"
+      },
+      "listPrice": "499.00",
+      "unitPrice": "399.00",
+      "quantity": 2,
+      "lineTotal": "798.00",
+      "available": 12,
+      "inStock": true,
+      "issue": null
+     }
+    ],
+    "coupon": null,
+    "totals": {
+     "currency": "EGP",
+     "itemCount": 3,
+     "subtotal": "1697.00",
+     "discount": "0.00",
+     "shipping": "0.00",
+     "total": "1697.00",
+     "freeShipping": true,
+     "freeShippingThreshold": "1000.00"
+    },
+    "updatedAt": "2026-12-14T00:12:16.877Z"
+   }
+  }
+ }
+]

@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+const file = process.argv[2];
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await page.goto(`file://${file}#/shop`, { waitUntil: 'load' });
+await page.waitForTimeout(2500);
+await page.screenshot({ path: '/downloads/preview-catalog-phone.png' });
+await page.goto(`file://${file}#/cart`, { waitUntil: 'load' });
+await page.waitForTimeout(2000);
+await page.screenshot({ path: '/downloads/preview-cart-phone.png' });
+await browser.close();
+console.log('done');
