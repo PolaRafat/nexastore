@@ -3,6 +3,7 @@ import type { Config } from '../../config/env.js';
 import { AppError } from '../../shared/errors/app-error.js';
 import { ERROR_CODES } from '../../shared/errors/error-codes.js';
 import { effectivePrice, zero } from '../../shared/money.js';
+import { quoteShipping, shippingRuleFrom } from '../../shared/shipping.js';
 import type { CouponsService } from '../coupons/coupons.service.js';
 import type { CartPresenter, CartQuote, PresentedCart } from './cart.presenter.js';
 import { cartInclude, type CartWithItems } from './cart.query.js';
@@ -114,7 +115,7 @@ export function createCartService(deps: {
    */
   async function quote(cart: CartWithItems, userId: string | null): Promise<CartQuote> {
     const subtotal = subtotalOf(cart);
-    if (!cart.coupon) return { subtotal, discount: zero(), coupon: null };
+    if (!cart.coupon) return { subtotal, discount: zero(), coupon: null, ...shippingOf(subtotal) };
 
     const check = await coupons.evaluate({ coupon: cart.coupon, subtotal, userId });
     const coupon = {
@@ -127,7 +128,25 @@ export function createCartService(deps: {
       reason: check.ok ? null : check.message,
     };
 
-    return { subtotal, discount: check.ok ? check.discount : zero(), coupon };
+    return {
+      subtotal,
+      discount: check.ok ? check.discount : zero(),
+      coupon,
+      ...shippingOf(subtotal.sub(check.ok ? check.discount : zero())),
+    };
+  }
+
+  /**
+   * Delivery is priced on the goods total after the coupon, with the same rule the
+   * checkout charges, so the cart never promises a fee the order will not take.
+   */
+  function shippingOf(goodsTotal: Prisma.Decimal): Pick<CartQuote, 'shipping' | 'freeShipping' | 'freeShippingThreshold'> {
+    const shipping = quoteShipping(goodsTotal, shippingRuleFrom(config));
+    return {
+      shipping: shipping.fee,
+      freeShipping: shipping.free,
+      freeShippingThreshold: shipping.threshold,
+    };
   }
 
   async function present(cartId: string, identity: CartIdentity, guestToken: string | null): Promise<CartResult> {

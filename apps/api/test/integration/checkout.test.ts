@@ -94,6 +94,30 @@ describe('POST /api/v1/orders', () => {
     expect(await prisma.order.count()).toBe(0);
   });
 
+  it('leaves a cash order pending until the shop confirms it', async () => {
+    const customer = await signInAsNewCustomer(app.api);
+    await addToCart(app.api, customer.token, red, 1);
+
+    const order = orderOf(
+      await checkout(app.api, customer.token, { paymentMethod: 'COD', address: addressPayload() }),
+    );
+    expect(order.status).toBe('PENDING');
+    expect(order.paymentState).toBe('PENDING');
+
+    // Nothing is collected and nothing is confirmed until a person at the shop says so.
+    const confirmed = await app.api
+      .post(`/api/v1/admin/orders/${order.id}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'CONFIRMED', reason: 'كدنا الطلب بالتليفون' });
+
+    expect(confirmed.status).toBe(200);
+    expect(confirmed.body.order.status).toBe('CONFIRMED');
+    expect(confirmed.body.order.timeline.map((entry: { status: string }) => entry.status)).toEqual([
+      'PENDING',
+      'CONFIRMED',
+    ]);
+  });
+
   it('refuses an empty cart', async () => {
     const customer = await signInAsNewCustomer(app.api);
 
@@ -156,7 +180,8 @@ describe('POST /api/v1/orders', () => {
     const order = orderOf(response);
 
     expect(order.number).toMatch(/^NX-\d{8}-\d{6}$/);
-    expect(order.status).toBe('CONFIRMED');
+    // A cash order waits for the shop to confirm it; nothing is collected yet.
+    expect(order.status).toBe('PENDING');
     expect(order.paymentMethod).toBe('COD');
     expect(order.paymentState).toBe('PENDING');
     expect(order.totals).toEqual({
@@ -179,7 +204,7 @@ describe('POST /api/v1/orders', () => {
     expect(order.shippingAddress).toMatchObject({ city: 'القاهرة', line1: '١٢ شارع المثال' });
     expect(order.customer).toMatchObject({ email: customer.email });
     expect(order.timeline).toHaveLength(1);
-    expect(order.timeline[0]).toMatchObject({ status: 'CONFIRMED' });
+    expect(order.timeline[0]).toMatchObject({ status: 'PENDING' });
     expect(order.payment).toMatchObject({ provider: 'COD', state: 'PENDING', amount: '1450.00', attempt: 1 });
 
     // Stock is held, not taken: the units are still on the shelf until they ship.

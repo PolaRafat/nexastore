@@ -4,6 +4,7 @@ import type { Config } from '../../config/env.js';
 import { AppError } from '../../shared/errors/app-error.js';
 import { ERROR_CODES } from '../../shared/errors/error-codes.js';
 import { CURRENCY, decimal, effectivePrice, moneyString, round2, zero } from '../../shared/money.js';
+import { quoteShipping, shippingRuleFrom } from '../../shared/shipping.js';
 import { pageOf, toPagination } from '../../shared/pagination.js';
 import type { PaymentGateway, ProviderEvent } from '../../shared/payments/payment-gateway.js';
 
@@ -659,11 +660,17 @@ export function createOrdersService(deps: {
             discount = check.discount;
           }
 
-          const shipping = decimal(config.shippingFlatFee);
-          const total = round2(subtotal.sub(discount).add(shipping));
+          const goodsTotal = round2(subtotal.sub(discount));
+          const shippingQuote = quoteShipping(goodsTotal, shippingRuleFrom(config));
+          const shipping = shippingQuote.fee;
+          const total = round2(goodsTotal.add(shipping));
           const needsPayment = total.greaterThan(0);
           const paymentMethod: PaymentProvider = input.paymentMethod;
-          const initialStatus: OrderState = paymentMethod === 'STRIPE' && needsPayment ? 'PENDING' : 'CONFIRMED';
+          // A cash order waits for the shop to confirm it, and a card order waits
+          // for its money. The one exception is a card order with nothing to pay
+          // (a coupon covering everything): it is settled the moment it is placed.
+          const initialStatus: OrderState =
+            paymentMethod === 'STRIPE' && !needsPayment ? 'CONFIRMED' : 'PENDING';
 
           const sequence = await tx.$queryRaw<Array<{ nextval: bigint }>>`
             SELECT nextval('"Order_number_seq"') AS nextval
@@ -719,10 +726,10 @@ export function createOrdersService(deps: {
                     toStatus: initialStatus,
                     reason:
                       initialStatus === 'CONFIRMED'
-                        ? paymentMethod === 'COD'
-                          ? 'Order placed, payment due on delivery'
-                          : 'Order placed, nothing to pay'
-                        : 'Order placed, waiting for payment',
+                        ? 'Order placed, nothing to pay'
+                        : paymentMethod === 'COD'
+                          ? 'Order placed, waiting for the shop to confirm it. Payment due on delivery'
+                          : 'Order placed, waiting for payment',
                   },
                 ],
               },

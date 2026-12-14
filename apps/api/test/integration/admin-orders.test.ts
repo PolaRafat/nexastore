@@ -67,7 +67,11 @@ function setStatus(orderId: string, body: Record<string, unknown>, token = admin
     .send(body);
 }
 
-async function codOrder(quantity = 1) {
+/**
+ * A cash order, confirmed by the shop the way a real one is: it is created
+ * PENDING, and every test that moves it along starts from the confirmation.
+ */
+async function codOrder(quantity = 1, options: { confirm?: boolean } = {}) {
   const customer = await signInAsNewCustomer(app.api);
   await addToCart(app.api, customer.token, red, quantity);
   const response = await checkout(app.api, customer.token, {
@@ -75,7 +79,14 @@ async function codOrder(quantity = 1) {
     address: addressPayload(),
   });
   expect(response.status).toBe(201);
-  return { order: orderOf(response), token: customer.token };
+  const order = orderOf(response);
+  expect(order.status).toBe('PENDING');
+
+  if (options.confirm === false) return { order, token: customer.token };
+
+  const confirmed = await setStatus(order.id, { status: 'CONFIRMED', reason: 'أكدنا الطلب' });
+  expect(confirmed.status).toBe(200);
+  return { order: orderOf(confirmed), token: customer.token };
 }
 
 async function paidCardOrder() {
@@ -171,6 +182,7 @@ describe('moving an order along', () => {
     expect(delivered.status).toBe(200);
     expect(delivered.body.order).toMatchObject({ status: 'DELIVERED', paymentState: 'PAID' });
     expect(delivered.body.order.timeline.map((entry: { status: string }) => entry.status)).toEqual([
+      'PENDING',
       'CONFIRMED',
       'PROCESSING',
       'SHIPPED',

@@ -1,0 +1,86 @@
+@import './fonts.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-sand-50 text-ink antialiased;
+    font-feature-settings: 'ss01' on, 'kern' on;
+  }
+
+  /* Arabic reads better with a slightly taller line and no letter-spacing tricks. */
+  [dir='rtl'] body {
+    letter-spacing: 0;
+  }
+
+  ::selection {
+    @apply bg-clay/20;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ink/70 ring-offset-2 ring-offset-sand-50;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+
+  /* A quiet, consistent scrollbar that does not fight the page. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.sand.300') transparent;
+  }
+}
+
+@layer components {
+  .page-shell {
+    @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-10;
+  }
+
+  .card {
+    @apply rounded-2xl border border-sand-200 bg-white shadow-card;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-sand-300 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-faint focus:border-ink/60 focus:ring-0;
+  }
+
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-ink-soft;
+  }
+
+  .link-underline {
+    @apply underline decoration-sand-300 decoration-1 underline-offset-4 transition hover:decoration-ink;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-xl bg-sand-200/70;
+  }
+
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent animate-shimmer;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

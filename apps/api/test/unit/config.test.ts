@@ -33,7 +33,8 @@ describe('loadConfig', () => {
 
   it('reads the order and payment settings, with safe defaults', () => {
     const config = loadConfig({ ...valid });
-    expect(config.shippingFlatFee).toBe('0');
+    expect(config.shippingFlatFee).toBe('50');
+    expect(config.shippingFreeOver).toBe('1000');
     expect(config.orderHoldMinutes).toBe(30);
     expect(config.storeTimezone).toBe('Africa/Cairo');
     expect(config.storefrontUrl).toBe('http://localhost:5173');

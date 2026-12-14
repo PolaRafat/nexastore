@@ -76,7 +76,7 @@ describe('the customer order list', () => {
     expect(response.body.total).toBe(2);
     expect(response.body.items.map((order: { id: string }) => order.id)).toEqual([second.id, first.id]);
     expect(response.body.items[0]).toMatchObject({
-      status: 'CONFIRMED',
+      status: 'PENDING',
       paymentState: 'PENDING',
       itemCount: 1,
       total: '500.00',
@@ -95,7 +95,7 @@ describe('the customer order list', () => {
     await placeOrder(customer.token);
 
     const confirmed = await app.api
-      .get('/api/v1/orders?status=CONFIRMED')
+      .get('/api/v1/orders?status=PENDING')
       .set('Authorization', `Bearer ${customer.token}`);
     expect(confirmed.body.total).toBe(1);
 
@@ -134,7 +134,7 @@ describe('one customer order', () => {
     expect(response.body.order).toMatchObject({
       id: placed.id,
       number: placed.number,
-      status: 'CONFIRMED',
+      status: 'PENDING',
       totals: { subtotal: '1000.00', total: '1000.00', currency: 'EGP' },
       payment: { provider: 'COD', state: 'PENDING', amount: '1000.00' },
       tracking: null,
@@ -236,6 +236,13 @@ describe('cancelling an order', () => {
   it('refuses to cancel an order that already shipped', async () => {
     const customer = await signInAsNewCustomer(app.api);
     const placed = await placeOrder(customer.token);
+
+    // A cash order starts pending: the shop confirms it, then ships it.
+    await app.api
+      .post(`/api/v1/admin/orders/${placed.id}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'CONFIRMED' })
+      .expect(200);
 
     await app.api
       .post(`/api/v1/admin/orders/${placed.id}/status`)

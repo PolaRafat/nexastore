@@ -30,6 +30,7 @@ import { createAdminProductsService } from './modules/admin/admin-products.servi
 import { createCouponsService } from './modules/coupons/coupons.service.js';
 import { createCartService } from './modules/cart/cart.service.js';
 import { createCartPresenter } from './modules/cart/cart.presenter.js';
+import { shippingRuleFrom } from './shared/shipping.js';
 import { createWishlistService } from './modules/wishlist/wishlist.service.js';
 import { createAddressesService } from './modules/addresses/addresses.service.js';
 import { createReviewsService } from './modules/reviews/reviews.service.js';
@@ -73,7 +74,10 @@ export function buildApp(
   const categoriesService = createCategoriesService(prisma);
   const brandsService = createBrandsService(prisma);
   const couponsService = createCouponsService(prisma);
-  const cartPresenter = createCartPresenter({ assetBaseUrl: config.publicAssetBaseUrl });
+  const cartPresenter = createCartPresenter({
+    assetBaseUrl: config.publicAssetBaseUrl,
+    shipping: shippingRuleFrom(config),
+  });
   const cartService = createCartService({ prisma, presenter: cartPresenter, coupons: couponsService, config });
   const wishlistService = createWishlistService({ prisma, presenter: productPresenter });
   const addressesService = createAddressesService(prisma);

@@ -15,7 +15,8 @@ to pay — cash on delivery, and cards through Stripe in test mode behind a paym
 provider interface. On top of the phase 4 customer features (cart, wishlist,
 coupons, addresses, reviews, profile) and the phase 3 catalog.
 
-The admin dashboard and the React storefront are later phases.
+The React storefront lives in `apps/web` and talks to this API; the admin dashboard is
+a later phase.
 
 ## Running
 
@@ -74,7 +75,7 @@ its cookie points at, and the first write sets the cookie.
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET | `/cart` | the cart, or an empty one; never creates a row |
+| GET | `/cart` | the cart, or an empty one; never creates a row. `totals` carries `subtotal`, `discount`, `shipping`, `total`, plus `freeShipping` and `freeShippingThreshold` so the storefront can show what delivery will cost before checkout |
 | POST | `/cart/items` | `{ variantId, quantity }`; prices come from the catalog, not the body |
 | PATCH | `/cart/items/:itemId` | `{ quantity }` |
 | DELETE | `/cart/items/:itemId` | removes the line |
@@ -358,6 +359,13 @@ commit
   address edited later, or a product renamed, does not rewrite an old receipt.
 - **The cart is emptied in the same transaction**, so the same lines can never be in
   both places at once.
+- **Delivery is one flat fee, and a big enough order ships free.**
+  `SHIPPING_FLAT_FEE` (50 EGP) is charged on every order, and an order whose goods
+  total reaches `SHIPPING_FREE_OVER` (1000 EGP) pays nothing for delivery. The
+  decision is made on the goods total **after** the coupon, which is what the
+  customer is actually paying for what is in the box. The cart prices delivery with
+  the same function the checkout charges with (`src/shared/shipping.ts`), so the
+  cart's total and the order's total cannot disagree.
 - **Order numbers** come from a database sequence: `NX-20260714-001000`, dated in
   `STORE_TIMEZONE` so "today's orders" means the shop's today. A rolled-back
   checkout burns a number; a gap is normal, two orders sharing a number is not.
@@ -374,8 +382,12 @@ commit
 | `SHIPPED` | `DELIVERED` |
 | `DELIVERED`, `CANCELLED`, `REFUNDED` | nothing: the end of the line |
 
-- A cash-on-delivery order starts `CONFIRMED` (there is nothing to wait for); a card
-  order starts `PENDING` and confirms itself when the money arrives.
+- **Every order starts `PENDING`.** A cash-on-delivery order waits for a person at
+  the shop to confirm it (`POST /admin/orders/:id/status` with `CONFIRMED`), because
+  cash is collected at the door and an unconfirmed order is a claim, not a sale. A
+  card order confirms itself when the money arrives. The one exception is a card
+  order with nothing to pay (a coupon covering the whole total): it is `CONFIRMED`
+  the moment it is placed.
 - `SHIPPED` needs a carrier and a tracking number, which the customer sees on their
   own order page. Shipping is also when the units leave the shelf (`SHIP`) and when
   the product's `unitsSold` goes up.

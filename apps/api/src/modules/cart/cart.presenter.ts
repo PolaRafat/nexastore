@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
-import { CURRENCY, effectivePrice, moneyString } from '../../shared/money.js';
+import { CURRENCY, effectivePrice, moneyString, zero } from '../../shared/money.js';
+import { quoteShipping, type ShippingRule } from '../../shared/shipping.js';
 import type { CartLine, CartWithItems } from './cart.query.js';
 
 /** What a coupon did to this cart, including why it did nothing. */
@@ -17,6 +18,11 @@ export type CartQuote = {
   subtotal: Prisma.Decimal;
   discount: Prisma.Decimal;
   coupon: PresentedCoupon | null;
+  /** What delivery would cost for these goods right now, before checkout. */
+  shipping: Prisma.Decimal;
+  freeShipping: boolean;
+  /** Goods total that unlocks free delivery, or null when there is no threshold. */
+  freeShippingThreshold: Prisma.Decimal | null;
 };
 
 export type LineIssue = 'UNAVAILABLE' | 'OUT_OF_STOCK' | 'INSUFFICIENT_STOCK';
@@ -52,14 +58,17 @@ export type PresentedCart = {
     itemCount: number;
     subtotal: string;
     discount: string;
+    shipping: string;
     total: string;
+    freeShipping: boolean;
+    freeShippingThreshold: string | null;
   };
   updatedAt: string | null;
 };
 
 export type CartPresenter = ReturnType<typeof createCartPresenter>;
 
-export function createCartPresenter(options: { assetBaseUrl: string }) {
+export function createCartPresenter(options: { assetBaseUrl: string; shipping: ShippingRule }) {
   const base = options.assetBaseUrl.replace(/\/+$/, '');
   const imageUrl = (url: string): string => (base ? `${base}${url}` : url);
 
@@ -116,6 +125,8 @@ export function createCartPresenter(options: { assetBaseUrl: string }) {
   }
 
   function toCart(cart: CartWithItems, quote: CartQuote): PresentedCart {
+    const goodsTotal = quote.subtotal.sub(quote.discount);
+
     return {
       id: cart.id,
       owner: cart.userId === null ? 'guest' : 'customer',
@@ -126,7 +137,11 @@ export function createCartPresenter(options: { assetBaseUrl: string }) {
         itemCount: cart.items.reduce((total, line) => total + line.quantity, 0),
         subtotal: moneyString(quote.subtotal),
         discount: moneyString(quote.discount),
-        total: moneyString(quote.subtotal.sub(quote.discount)),
+        shipping: moneyString(quote.shipping),
+        total: moneyString(goodsTotal.add(quote.shipping)),
+        freeShipping: quote.freeShipping,
+        freeShippingThreshold:
+          quote.freeShippingThreshold === null ? null : moneyString(quote.freeShippingThreshold),
       },
       updatedAt: cart.updatedAt.toISOString(),
     };
@@ -134,12 +149,23 @@ export function createCartPresenter(options: { assetBaseUrl: string }) {
 
   /** The cart someone sees before adding anything: no row, same shape. */
   function empty(owner: 'guest' | 'customer' = 'guest'): PresentedCart {
+    const shipping = quoteShipping(zero(), options.shipping);
+
     return {
       id: null,
       owner,
       items: [],
       coupon: null,
-      totals: { currency: CURRENCY, itemCount: 0, subtotal: '0.00', discount: '0.00', total: '0.00' },
+      totals: {
+        currency: CURRENCY,
+        itemCount: 0,
+        subtotal: '0.00',
+        discount: '0.00',
+        shipping: moneyString(shipping.fee),
+        total: '0.00',
+        freeShipping: shipping.free,
+        freeShippingThreshold: shipping.threshold === null ? null : moneyString(shipping.threshold),
+      },
       updatedAt: null,
     };
   }

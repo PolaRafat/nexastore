@@ -53,7 +53,13 @@ const envSchema = z.object({
   SHIPPING_FLAT_FEE: z
     .string()
     .regex(/^\d{1,7}(\.\d{1,2})?$/, 'Use a plain amount with up to two decimals, e.g. 50 or 49.90.')
-    .default('0'),
+    .default('50'),
+  // Goods worth this much or more ship free. Leave it empty to always charge the
+  // flat fee, and set both to 0 for a shop with free delivery.
+  SHIPPING_FREE_OVER: z
+    .string()
+    .regex(/^(\d{1,7}(\.\d{1,2})?)?$/, 'Use a plain amount with up to two decimals, e.g. 1000, or leave it empty.')
+    .default('1000'),
   // How long an unpaid card order keeps its stock reserved before it is cancelled.
   ORDER_HOLD_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
   // The storefront's own address, used for the URLs Stripe sends the shopper back to.
@@ -92,6 +98,7 @@ export type Config = {
   reviewRateLimitMax: number;
   publicAssetBaseUrl: string;
   shippingFlatFee: string;
+  shippingFreeOver: string;
   orderHoldMinutes: number;
   storefrontUrl: string;
   storeTimezone: string;
@@ -182,6 +189,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     reviewRateLimitMax: env.REVIEW_RATE_LIMIT_MAX,
     publicAssetBaseUrl: env.PUBLIC_ASSET_BASE_URL.replace(/\/+$/, ''),
     shippingFlatFee: env.SHIPPING_FLAT_FEE,
+    shippingFreeOver: env.SHIPPING_FREE_OVER,
     orderHoldMinutes: env.ORDER_HOLD_MINUTES,
     storefrontUrl: env.STOREFRONT_URL.replace(/\/+$/, ''),
     storeTimezone: env.STORE_TIMEZONE,

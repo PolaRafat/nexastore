@@ -1,0 +1,13 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+const errors = [];
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+await page.goto('http://127.0.0.1:5173/login', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(2500);
+console.log('url', page.url());
+console.log('title', await page.title());
+console.log('body', (await page.locator('body').innerText()).slice(0, 400));
+console.log('errors', errors.slice(0, 5));
+await browser.close();
