@@ -15,3 +15,6 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
+
+# Built preview output (npm run build + scripts/inline-preview.mjs). Regenerate it, do not commit it.
+apps/web/dist-snapshot/
