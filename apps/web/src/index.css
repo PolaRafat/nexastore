@@ -11,11 +11,14 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-sand-50 text-ink antialiased;
+    @apply bg-paper text-ink antialiased;
     font-feature-settings: 'ss01' on, 'kern' on;
+    font-size: 15px;
+    line-height: 1.6;
   }
 
   /* Arabic reads better with a slightly taller line and no letter-spacing tricks. */
@@ -23,12 +26,23 @@
     letter-spacing: 0;
   }
 
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   ::selection {
-    @apply bg-clay/20;
+    @apply bg-accent/15;
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-ink/70 ring-offset-2 ring-offset-sand-50;
+    @apply outline-none ring-2 ring-accent/60 ring-offset-2 ring-offset-paper;
   }
 
   input,
@@ -38,10 +52,9 @@
     font: inherit;
   }
 
-  /* A quiet, consistent scrollbar that does not fight the page. */
   * {
     scrollbar-width: thin;
-    scrollbar-color: theme('colors.sand.300') transparent;
+    scrollbar-color: #dcdcd7 transparent;
   }
 }
 
@@ -50,20 +63,25 @@
     @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-10;
   }
 
+  /* Hairline surfaces, not floating cards: the product photo carries the page. */
   .card {
-    @apply rounded-2xl border border-sand-200 bg-white shadow-card;
+    @apply rounded-2xl border border-line bg-white;
   }
 
   .field {
-    @apply w-full rounded-xl border border-sand-300 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-faint focus:border-ink/60 focus:ring-0;
+    @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none;
   }
 
   .label {
-    @apply mb-1.5 block text-[13px] font-medium text-ink-soft;
+    @apply mb-1.5 block text-[12.5px] font-medium text-ink-soft;
   }
 
   .link-underline {
-    @apply underline decoration-sand-300 decoration-1 underline-offset-4 transition hover:decoration-ink;
+    @apply underline decoration-line decoration-1 underline-offset-4 transition hover:decoration-ink;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted;
   }
 
   .skeleton {
@@ -82,5 +100,10 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  /* Product art sits on a soft neutral plate, the way a studio shot would. */
+  .plate {
+    @apply bg-sand-100;
   }
 }

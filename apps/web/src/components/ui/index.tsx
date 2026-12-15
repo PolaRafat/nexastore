@@ -16,16 +16,16 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const buttonStyles: Record<NonNullable<ButtonProps['variant']>, string> = {
-  primary: 'bg-ink text-sand-50 hover:bg-ink-soft active:bg-black disabled:bg-ink/40',
-  secondary: 'bg-white text-ink border border-sand-300 hover:border-ink/40 hover:bg-sand-50 disabled:text-ink-faint',
+  primary: 'bg-accent text-white hover:bg-accent-ink active:bg-accent-ink disabled:bg-accent/40',
+  secondary: 'bg-white text-ink border border-line hover:border-ink/40 hover:bg-sand-50 disabled:text-ink-faint',
   ghost: 'bg-transparent text-ink hover:bg-sand-100 disabled:text-ink-faint',
   danger: 'bg-white text-danger border border-danger/30 hover:bg-red-50',
 };
 
 const buttonSizes: Record<NonNullable<ButtonProps['size']>, string> = {
   sm: 'h-9 px-3.5 text-[13px]',
-  md: 'h-11 px-5 text-sm',
-  lg: 'h-12 px-6 text-[15px]',
+  md: 'h-11 px-5 text-[13.5px]',
+  lg: 'h-12 px-6 text-[14.5px]',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -37,7 +37,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       disabled={disabled || loading}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors duration-150 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 disabled:cursor-not-allowed',
         buttonStyles[variant],
         buttonSizes[size],
         fullWidth && 'w-full',
@@ -71,7 +71,7 @@ export function LinkButton({
       to={to}
       state={state}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors duration-150',
+        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150',
         buttonStyles[variant ?? 'primary'],
         buttonSizes[size ?? 'md'],
         className,
@@ -100,9 +100,9 @@ export function Skeleton({ className }: { className?: string }) {
 export function ProductCardSkeleton() {
   return (
     <div className="space-y-3">
-      <Skeleton className="aspect-square w-full rounded-2xl" />
+      <Skeleton className="aspect-[4/5] w-full rounded-2xl" />
+      <Skeleton className="h-3 w-1/3" />
       <Skeleton className="h-4 w-3/4" />
-      <Skeleton className="h-4 w-1/3" />
     </div>
   );
 }
@@ -159,7 +159,7 @@ export function Stars({ value, size = 14, showValue }: { value: number; size?: n
                   className="absolute inset-0 overflow-hidden"
                   style={{ width: filled ? '100%' : '50%' }}
                 >
-                  <Star size={size} className="text-clay" fill="currentColor" strokeWidth={0} />
+                  <Star size={size} className="text-ink" fill="currentColor" strokeWidth={0} />
                 </span>
               )}
             </span>
@@ -181,7 +181,7 @@ export function Price({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const { locale } = useI18n();
-  const sizes = { sm: 'text-sm', md: 'text-[15px]', lg: 'text-2xl' } as const;
+  const sizes = { sm: 'text-[13.5px]', md: 'text-[15px]', lg: 'text-[27px] leading-none tracking-tightest' } as const;
   return (
     <span className="inline-flex items-baseline gap-2">
       <bdi className={cx('font-semibold text-ink', sizes[size])}>{formatMoney(value, locale)}</bdi>
@@ -194,8 +194,8 @@ export function Price({
 
 export function Badge({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'sale' | 'success' | 'muted' }) {
   const tones = {
-    neutral: 'bg-ink text-sand-50',
-    sale: 'bg-clay text-white',
+    neutral: 'bg-ink text-white',
+    sale: 'bg-accent text-white',
     success: 'bg-olive-light text-olive',
     muted: 'bg-sand-200 text-ink-soft',
   } as const;

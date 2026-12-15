@@ -33,6 +33,10 @@ export function getAccessToken(): string | null {
 export function assetUrl(url: string | null | undefined): string {
   if (!url) return '';
   if (/^https?:\/\//.test(url)) return url;
+  // Art that ships with the storefront (product renders, category plates) is a
+  // first-party path, so it stays on the storefront origin even when the API
+  // answers from somewhere else.
+  if (url.startsWith('/img/')) return url;
   return `${API_ORIGIN}${url}`;
 }
 

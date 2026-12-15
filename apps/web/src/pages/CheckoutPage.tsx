@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Banknote, CreditCard, Lock } from 'lucide-react';
+import { Banknote, Check, CreditCard, Lock, Truck } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 import { useAuth } from '../lib/auth';
 import { useToast } from '../lib/toast';
@@ -123,36 +123,64 @@ export function CheckoutPage() {
     </div>
   );
 
+  const steps = [t('checkout.step.address'), t('checkout.step.payment'), t('checkout.step.confirm')];
+
   return (
     <form onSubmit={submit} className="page-shell py-8 lg:py-10">
-      <h1 className="text-[26px] font-bold tracking-tight">{t('checkout.title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-display text-[26px] font-semibold tracking-tightest sm:text-[30px]">{t('checkout.title')}</h1>
+        <ol className="flex items-center gap-3 text-[12px] text-ink-faint">
+          {steps.map((step, index) => (
+            <li key={step} className="flex items-center gap-2">
+              <span
+                className={cx(
+                  'grid h-5 w-5 place-items-center rounded-full text-[10.5px] font-semibold',
+                  index === 0 ? 'bg-accent text-white' : 'bg-sand-200 text-ink-muted',
+                )}
+              >
+                {index === 0 ? <Check size={11} /> : index + 1}
+              </span>
+              <span className={index === 0 ? 'text-ink' : ''}>{step}</span>
+              {index < steps.length - 1 ? <span className="text-line">—</span> : null}
+            </li>
+          ))}
+        </ol>
+      </div>
 
-      <div className="mt-7 grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
-        <div className="space-y-6">
-          {/* Address */}
-          <section className="card p-5">
-            <h2 className="text-[15px] font-semibold">{t('checkout.address')}</h2>
+      <div className="mt-7 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
+        <div className="space-y-8">
+          <section>
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-[15px] font-semibold">{t('checkout.address')}</h2>
+              {addresses.data && addresses.data.length > 0 ? (
+                <button type="button" onClick={() => setAddressId(useNewAddress ? addresses.data![0]!.id : null)} className="text-[12px] text-accent">
+                  {useNewAddress ? t('checkout.useSaved') : t('checkout.newAddress')}
+                </button>
+              ) : null}
+            </div>
 
             {addresses.data && addresses.data.length > 0 ? (
-              <div className="mt-4 space-y-2.5">
+              <div className="mt-3 space-y-2">
                 {addresses.data.map((address) => (
                   <label
                     key={address.id}
                     className={cx(
                       'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition',
-                      addressId === address.id ? 'border-ink bg-sand-50' : 'border-sand-300 hover:border-ink/30',
+                      addressId === address.id ? 'border-ink' : 'border-line hover:border-ink/30',
                     )}
                   >
                     <input
                       type="radio"
                       name="address"
-                      className="mt-1"
+                      className="mt-1 accent-[#315EF4]"
                       checked={addressId === address.id}
                       onChange={() => setAddressId(address.id)}
                     />
                     <span className="text-[13px] leading-6">
                       <span className="font-medium text-ink">{address.label}</span>
-                      {address.isDefault ? <span className="ms-2 rounded-full bg-sand-200 px-2 py-0.5 text-[10.5px]">{t('account.defaultAddress')}</span> : null}
+                      {address.isDefault ? (
+                        <span className="ms-2 rounded-full bg-sand-200 px-2 py-0.5 text-[10.5px]">{t('account.defaultAddress')}</span>
+                      ) : null}
                       <span className="mt-1 block text-ink-muted">
                         {address.recipient} · {address.phone}
                         <br />
@@ -162,9 +190,6 @@ export function CheckoutPage() {
                     </span>
                   </label>
                 ))}
-                <button type="button" onClick={() => setAddressId(null)} className="text-[12.5px] text-ink-muted underline">
-                  {t('checkout.newAddress')}
-                </button>
               </div>
             ) : null}
 
@@ -180,49 +205,64 @@ export function CheckoutPage() {
             ) : null}
           </section>
 
-          {/* Payment */}
-          <section className="card p-5">
+          <section>
             <h2 className="text-[15px] font-semibold">{t('checkout.payment')}</h2>
-            <div className="mt-4 space-y-2.5">
-              <label className={cx('flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition', method === 'COD' ? 'border-ink bg-sand-50' : 'border-sand-300 hover:border-ink/30')}>
-                <input type="radio" name="payment" className="mt-1" checked={method === 'COD'} onChange={() => setMethod('COD')} />
+            <div className="mt-3 space-y-2">
+              <label className={cx('flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition', method === 'COD' ? 'border-ink' : 'border-line hover:border-ink/30')}>
+                <input type="radio" name="payment" className="mt-1 accent-[#315EF4]" checked={method === 'COD'} onChange={() => setMethod('COD')} />
                 <span>
-                  <span className="flex items-center gap-2 text-[13.5px] font-medium text-ink"><Banknote size={16} /> {t('checkout.paymentCod')}</span>
+                  <span className="flex items-center gap-2 text-[13.5px] font-medium text-ink">
+                    <Banknote size={16} /> {t('checkout.paymentCod')}
+                  </span>
                   <span className="mt-1 block text-[12px] leading-5 text-ink-muted">{t('checkout.paymentCodHint')}</span>
                 </span>
               </label>
 
-              <label className={cx('flex cursor-not-allowed items-start gap-3 rounded-xl border border-sand-300 p-3.5 opacity-60')}>
+              <label className="flex cursor-not-allowed items-start gap-3 rounded-xl border border-line p-3.5 opacity-55">
                 <input type="radio" name="payment" className="mt-1" disabled />
                 <span>
-                  <span className="flex items-center gap-2 text-[13.5px] font-medium text-ink"><CreditCard size={16} /> {t('checkout.paymentCard')}</span>
+                  <span className="flex items-center gap-2 text-[13.5px] font-medium text-ink">
+                    <CreditCard size={16} /> {t('checkout.paymentCard')}
+                  </span>
                   <span className="mt-1 block text-[12px] leading-5 text-ink-muted">{t('checkout.paymentCardOff')}</span>
                 </span>
               </label>
             </div>
           </section>
+
+          <div className="flex items-center gap-2 rounded-xl bg-sand-100 px-3.5 py-3 text-[12px] text-ink-muted">
+            <Truck size={15} className="shrink-0 text-ink-faint" />
+            {t('checkout.deliveryNote')}
+          </div>
         </div>
 
-        {/* Summary */}
-        <aside className="lg:sticky lg:top-28 lg:self-start">
-          <div className="card p-5">
+        <aside className="lg:sticky lg:top-32 lg:self-start">
+          <div className="rounded-2xl border border-line bg-white p-5">
             <h2 className="text-[15px] font-semibold">{t('checkout.summary')}</h2>
             <ul className="mt-4 space-y-3">
               {data?.items.map((line) => (
                 <li key={line.id} className="flex justify-between gap-3 text-[13px]">
                   <span className="min-w-0">
                     <span className="block truncate font-medium text-ink">{line.product.name}</span>
-                    <span className="text-[11.5px] text-ink-faint">{line.variant.label} × {line.quantity}</span>
+                    <span className="text-[11.5px] text-ink-faint">
+                      {line.variant.label} × {line.quantity}
+                    </span>
                   </span>
                   <span className="shrink-0 font-medium">{formatMoney(line.lineTotal, locale)}</span>
                 </li>
               ))}
             </ul>
 
-            <dl className="mt-4 space-y-2 border-t border-sand-200 pt-4 text-[13.5px]">
-              <div className="flex justify-between"><dt className="text-ink-muted">{t('cart.subtotal')}</dt><dd>{formatMoney(data?.totals.subtotal ?? '0', locale)}</dd></div>
+            <dl className="mt-4 space-y-2 border-t border-line pt-4 text-[13.5px]">
+              <div className="flex justify-between">
+                <dt className="text-ink-muted">{t('cart.subtotal')}</dt>
+                <dd>{formatMoney(data?.totals.subtotal ?? '0', locale)}</dd>
+              </div>
               {Number(data?.totals.discount ?? 0) > 0 ? (
-                <div className="flex justify-between text-olive"><dt>{t('cart.discount')}</dt><dd>−{formatMoney(data?.totals.discount ?? '0', locale)}</dd></div>
+                <div className="flex justify-between text-olive">
+                  <dt>{t('cart.discount')}</dt>
+                  <dd>−{formatMoney(data?.totals.discount ?? '0', locale)}</dd>
+                </div>
               ) : null}
               <div className="flex justify-between">
                 <dt className="text-ink-muted">{t('cart.shipping')}</dt>
@@ -230,9 +270,9 @@ export function CheckoutPage() {
                   {data?.totals.freeShipping ? t('cart.shippingFree') : formatMoney(data?.totals.shipping ?? '0', locale)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-sand-200 pt-3 text-[15px]">
+              <div className="flex justify-between border-t border-line pt-3 text-[15px]">
                 <dt className="font-semibold">{t('cart.total')}</dt>
-                <dd className="font-bold">{formatMoney(data?.totals.total ?? '0', locale)}</dd>
+                <dd className="font-semibold">{formatMoney(data?.totals.total ?? '0', locale)}</dd>
               </div>
             </dl>
 
@@ -243,13 +283,15 @@ export function CheckoutPage() {
             </Button>
 
             <p className="mt-3 flex items-center justify-center gap-1.5 text-[11.5px] text-ink-faint">
-              <Lock size={12} /> {t('checkout.paymentCodHint')}
+              <Lock size={12} /> {t('checkout.secureNote')}
             </p>
           </div>
         </aside>
       </div>
 
-      <Link to="/cart" className="mt-6 inline-block text-[12.5px] text-ink-muted hover:text-ink">{t('common.back')}</Link>
+      <Link to="/cart" className="mt-6 inline-block text-[12.5px] text-ink-muted hover:text-ink">
+        {t('common.back')}
+      </Link>
       <FieldError />
     </form>
   );

@@ -4,46 +4,67 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Warm white page, near black type, one electric blue accent. Everything
+        // else is a neutral: no second accent, no decorative colour.
+        paper: '#FAFAF8',
         ink: {
-          DEFAULT: '#14110f',
-          soft: '#3d3733',
-          muted: '#6f665f',
-          faint: '#a49a91',
+          DEFAULT: '#171717',
+          soft: '#333333',
+          muted: '#777777',
+          faint: '#A3A3A3',
         },
+        line: '#E8E8E8',
+        // The older token names stay mapped onto the same palette so a page that
+        // was not redesigned yet still looks like the same shop.
         sand: {
-          50: '#fbf9f6',
-          100: '#f5f1ea',
-          200: '#eae3d8',
-          300: '#dcd1c2',
+          50: '#FAFAF8',
+          100: '#F4F4F1',
+          200: '#E8E8E8',
+          300: '#DCDCD7',
         },
         clay: {
-          DEFAULT: '#b4552d',
-          dark: '#8f3f1f',
-          light: '#f3e3d9',
+          DEFAULT: '#315EF4',
+          dark: '#2447C4',
+          light: '#EAEFFE',
+        },
+        accent: {
+          DEFAULT: '#315EF4',
+          soft: '#EAEFFE',
+          ink: '#2447C4',
         },
         olive: {
-          DEFAULT: '#3f5140',
-          light: '#e4eae2',
+          DEFAULT: '#1F6B4A',
+          light: '#E8F2EC',
         },
-        success: '#2f6b45',
-        danger: '#a53030',
+        success: '#1F6B4A',
+        danger: '#C02929',
       },
       fontFamily: {
-        sans: ['"IBM Plex Sans Arabic"', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],
-        display: ['"IBM Plex Sans Arabic"', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        sans: ['Inter', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
+        display: ['Inter', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(20, 17, 15, 0.04), 0 12px 32px -24px rgba(20, 17, 15, 0.45)',
-        lift: '0 2px 4px rgba(20, 17, 15, 0.05), 0 24px 48px -32px rgba(20, 17, 15, 0.55)',
+        card: '0 1px 2px rgba(23, 23, 23, 0.04)',
+        lift: '0 24px 48px -32px rgba(23, 23, 23, 0.45)',
+        drawer: '-24px 0 48px -24px rgba(23, 23, 23, 0.25)',
       },
-      borderRadius: { xl2: '1.25rem' },
-      maxWidth: { page: '1280px' },
+      borderRadius: {
+        lg: '8px',
+        xl: '10px',
+        '2xl': '12px',
+        '3xl': '16px',
+        xl2: '12px',
+      },
+      maxWidth: { page: '1320px' },
+      letterSpacing: { tightest: '-0.03em' },
       keyframes: {
-        'fade-up': { from: { opacity: '0', transform: 'translateY(8px)' }, to: { opacity: '1', transform: 'none' } },
+        'fade-up': { from: { opacity: '0', transform: 'translateY(10px)' }, to: { opacity: '1', transform: 'none' } },
+        'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
         shimmer: { '100%': { transform: 'translateX(100%)' } },
       },
       animation: {
-        'fade-up': 'fade-up 0.35s ease-out both',
+        'fade-up': 'fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'fade-in': 'fade-in 0.3s ease-out both',
         shimmer: 'shimmer 1.6s infinite',
       },
     },
