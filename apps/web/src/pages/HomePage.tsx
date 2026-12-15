@@ -161,14 +161,16 @@ export function HomePage() {
                         />
                       ) : null}
                     </div>
-                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/45 via-black/10 to-transparent p-4">
+                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-4 pt-10">
                       <span>
-                        <span className="block text-[14px] font-medium text-white">{category.name}</span>
-                        <span className="block text-[11.5px] text-white/75">
+                        <span className="block text-[14.5px] font-semibold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.45)]">
+                          {category.name}
+                        </span>
+                        <span className="block text-[11.5px] font-medium text-white/85 [text-shadow:0_1px_2px_rgba(0,0,0,0.4)]">
                           {t('home.categories.count', { count: category.productCount })}
                         </span>
                       </span>
-                      <Arrow size={16} className="mb-1 shrink-0 text-white/80 transition-transform group-hover:-translate-x-0.5" />
+                      <Arrow size={16} className="mb-1 shrink-0 text-white transition-transform group-hover:-translate-x-0.5" />
                     </div>
                   </Link>
                 );
