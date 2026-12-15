@@ -43,7 +43,7 @@ export function ProductCard({
                 loading="lazy"
                 width={product.primaryImage.width}
                 height={product.primaryImage.height}
-                className="h-full w-full object-contain p-6 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                className="h-full w-full object-contain p-4 transition-transform duration-500 ease-out group-hover:scale-[1.04] sm:p-6"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center px-4 text-center text-[12px] text-ink-faint">
@@ -86,10 +86,11 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => onQuickAdd(product)}
-            className="absolute inset-x-3 bottom-3 z-20 flex h-10 items-center justify-center gap-1.5 rounded-lg bg-ink/90 text-[12.5px] font-medium text-white opacity-0 backdrop-blur transition-all duration-200 hover:bg-ink group-hover:opacity-100 max-lg:opacity-100"
+            aria-label={t('product.quickAdd')}
+            className="absolute bottom-3 end-3 z-20 flex h-9 w-9 items-center justify-center gap-1.5 rounded-full bg-ink/90 text-[12.5px] font-medium text-white backdrop-blur transition-all duration-200 hover:bg-ink sm:inset-x-3 sm:h-10 sm:w-auto sm:rounded-lg sm:opacity-0 sm:group-hover:opacity-100"
           >
-            <Plus size={14} />
-            {t('product.quickAdd')}
+            <Plus size={15} />
+            <span className="hidden sm:inline">{t('product.quickAdd')}</span>
           </button>
         ) : null}
       </div>
@@ -110,12 +111,12 @@ export function ProductCard({
               </>
             )}
           </span>
-          {product.rating.count > 0 ? (
-            <span className="text-[11.5px] text-ink-muted">
-              ★ {Number(product.rating.average).toFixed(1)} ({product.rating.count})
-            </span>
-          ) : null}
         </div>
+        {product.rating.count > 0 ? (
+          <p className="mt-0.5 whitespace-nowrap text-[11.5px] text-ink-muted">
+            ★ {Number(product.rating.average).toFixed(1)} ({product.rating.count})
+          </p>
+        ) : null}
       </div>
 
       <Link to={`/product/${product.slug}`} className="absolute inset-0 z-10 rounded-2xl" aria-label={product.name} />
