@@ -1,7 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
-import { HomePage } from './pages/HomePage';
-import { ShopPage } from './pages/ShopPage';
+import { HomePage } from './pages/HomePage';import { ShopPage } from './pages/ShopPage';
 import { ProductPage } from './pages/ProductPage';
 import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
@@ -12,10 +11,25 @@ import { AccountPage } from './pages/AccountPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { AdminLayout } from './pages/admin/AdminLayout';
+import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { AdminOrders } from './pages/admin/AdminOrders';
+import { AdminOrderDetail } from './pages/admin/AdminOrderDetail';
+import { AdminProducts } from './pages/admin/AdminProducts';
+import { AdminProductEdit } from './pages/admin/AdminProductEdit';
 
 export function App() {
   return (
     <Routes>
+      {/* The admin panel has its own frame: no storefront header or footer. */}
+      <Route path="admin" element={<AdminLayout />}>
+        <Route index element={<AdminDashboard />} />
+        <Route path="orders" element={<AdminOrders />} />
+        <Route path="orders/:orderId" element={<AdminOrderDetail />} />
+        <Route path="products" element={<AdminProducts />} />
+        <Route path="products/:productId" element={<AdminProductEdit />} />
+      </Route>
+
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
         <Route path="shop" element={<ShopPage />} />
