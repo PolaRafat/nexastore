@@ -12,6 +12,7 @@ import {
   useDeleteBrand,
   useDeleteCategory,
   useDeleteCoupon,
+  useCanWriteAdmin,
 } from '../../lib/admin';
 import { AdminHeader } from './AdminLayout';
 import { useToast } from '../../lib/toast';
@@ -35,6 +36,7 @@ export function AdminCatalog() {
   const createBrand = useCreateBrand();
   const deleteCategory = useDeleteCategory();
   const deleteBrand = useDeleteBrand();
+  const canWrite = useCanWriteAdmin();
 
   const [categoryName, setCategoryName] = useState('');
   const [categoryDescription, setCategoryDescription] = useState('');
@@ -48,6 +50,7 @@ export function AdminCatalog() {
         <section className="rounded-xl border border-line bg-white">
           <h2 className="border-b border-line px-4 py-3 text-[13px] font-semibold">{t('admin.catalog.categories')}</h2>
 
+          {canWrite ? (
           <form
             className="space-y-2 border-b border-line p-4"
             onSubmit={(event) => {
@@ -74,6 +77,7 @@ export function AdminCatalog() {
             </div>
             <Input value={categoryDescription} onChange={(event) => setCategoryDescription(event.target.value)} placeholder={t('admin.catalog.categoryDescription')} className="h-10" />
           </form>
+          ) : null}
 
           {categories.isLoading ? (
             <div className="space-y-2 p-4"><Skeleton className="h-9 w-full" /></div>
@@ -85,14 +89,16 @@ export function AdminCatalog() {
                     <span className="block truncate font-medium text-ink">{category.name}</span>
                     <span className="text-[11px] text-ink-faint">{category.slug} · {category.productCount}</span>
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => deleteCategory.mutate(category.id, { onError: report })}
-                    className="text-ink-faint transition hover:text-danger"
-                    aria-label={t('common.delete')}
-                  >
-                    <Trash2 size={14} />
-                  </button>
+                  {canWrite ? (
+                    <button
+                      type="button"
+                      onClick={() => deleteCategory.mutate(category.id, { onError: report })}
+                      className="text-ink-faint transition hover:text-danger"
+                      aria-label={t('common.delete')}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -102,6 +108,7 @@ export function AdminCatalog() {
         <section className="rounded-xl border border-line bg-white">
           <h2 className="border-b border-line px-4 py-3 text-[13px] font-semibold">{t('admin.catalog.brands')}</h2>
 
+          {canWrite ? (
           <form
             className="flex gap-2 border-b border-line p-4"
             onSubmit={(event) => {
@@ -118,6 +125,7 @@ export function AdminCatalog() {
               <Plus size={14} /> {t('common.add')}
             </Button>
           </form>
+          ) : null}
 
           {brands.isLoading ? (
             <div className="space-y-2 p-4"><Skeleton className="h-9 w-full" /></div>
@@ -129,14 +137,16 @@ export function AdminCatalog() {
                     <span className="block truncate font-medium text-ink">{brand.name}</span>
                     <span className="text-[11px] text-ink-faint">{brand.slug} · {brand.productCount}</span>
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => deleteBrand.mutate(brand.id, { onError: report })}
-                    className="text-ink-faint transition hover:text-danger"
-                    aria-label={t('common.delete')}
-                  >
-                    <Trash2 size={14} />
-                  </button>
+                  {canWrite ? (
+                    <button
+                      type="button"
+                      onClick={() => deleteBrand.mutate(brand.id, { onError: report })}
+                      className="text-ink-faint transition hover:text-danger"
+                      aria-label={t('common.delete')}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -154,6 +164,7 @@ export function AdminCoupons() {
   const coupons = useAdminCoupons();
   const create = useCreateCoupon();
   const remove = useDeleteCoupon();
+  const canWrite = useCanWriteAdmin();
 
   const [form, setForm] = useState({ code: '', kind: 'PERCENT' as 'PERCENT' | 'FIXED', value: '', minSubtotal: '' });
 
@@ -162,6 +173,7 @@ export function AdminCoupons() {
       <AdminHeader title={t('admin.coupons.title')} description={t('admin.coupons.body')} />
 
       <div className="px-5 py-6 lg:px-8">
+        {canWrite ? (
         <form
           className="flex flex-wrap items-end gap-2 rounded-xl border border-line bg-white p-4"
           onSubmit={(event) => {
@@ -208,6 +220,7 @@ export function AdminCoupons() {
             <Plus size={14} /> {t('common.add')}
           </Button>
         </form>
+        ) : null}
 
         <div className="mt-4 overflow-hidden rounded-xl border border-line bg-white">
           {coupons.isLoading ? (
@@ -233,9 +246,11 @@ export function AdminCoupons() {
                     </td>
                     <td className="hidden px-4 py-2.5 tabular-nums text-ink-muted sm:table-cell">{formatMoney(coupon.minSubtotal, locale)}</td>
                     <td className="px-4 py-2.5 text-end">
-                      <button type="button" onClick={() => remove.mutate(coupon.id, { onError: report })} className="text-ink-faint hover:text-danger" aria-label={t('common.delete')}>
-                        <Trash2 size={14} />
-                      </button>
+                      {canWrite ? (
+                        <button type="button" onClick={() => remove.mutate(coupon.id, { onError: report })} className="text-ink-faint hover:text-danger" aria-label={t('common.delete')}>
+                          <Trash2 size={14} />
+                        </button>
+                      ) : null}
                     </td>
                   </tr>
                 ))}

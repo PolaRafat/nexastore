@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import { useI18n } from '../../lib/i18n';
-import { useAdminBrands, useAdminCategories, useCreateProduct, type NewProductInput } from '../../lib/admin';
+import { useAdminBrands, useAdminCategories, useCreateProduct, useCanWriteAdmin, type NewProductInput } from '../../lib/admin';
 import { AdminHeader } from './AdminLayout';
 import { useToast } from '../../lib/toast';
 import { Button, Input, cx } from '../../components/ui';
@@ -22,6 +22,7 @@ export function AdminProductNew() {
   const categories = useAdminCategories();
   const brands = useAdminBrands();
   const create = useCreateProduct();
+  const canWrite = useCanWriteAdmin();
 
   const [form, setForm] = useState({
     name: '',
@@ -106,7 +107,7 @@ export function AdminProductNew() {
         }
       />
 
-      <div className="grid gap-4 px-5 py-6 lg:grid-cols-[1.3fr_1fr] lg:px-8">
+      <fieldset disabled={!canWrite} className="grid gap-4 px-5 py-6 lg:grid-cols-[1.3fr_1fr] lg:px-8">
         <section className="rounded-xl border border-line bg-white p-4">
           <h2 className="text-[13px] font-semibold">{t('admin.products.details')}</h2>
           <div className="mt-3 space-y-3">
@@ -225,7 +226,7 @@ export function AdminProductNew() {
           </Button>
           <p className="mt-2 text-[11px] leading-5 text-ink-faint">{t('admin.products.createHint')}</p>
         </section>
-      </div>
+      </fieldset>
     </div>
   );
 }

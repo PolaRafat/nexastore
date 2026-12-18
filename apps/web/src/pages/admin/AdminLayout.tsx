@@ -11,6 +11,7 @@ import { LinkButton, Skeleton, cx } from '../../components/ui';
 export function AdminLayout() {
   const { t } = useI18n();
   const { user, loading, signOut } = useAuth();
+  const readOnly = user?.role === 'REVIEWER';
 
   if (loading) {
     return (
@@ -20,7 +21,7 @@ export function AdminLayout() {
     );
   }
 
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || (user.role !== 'ADMIN' && !readOnly)) {
     return (
       <div className="page-shell flex min-h-[70vh] items-center justify-center py-16">
         <div className="w-full max-w-sm rounded-2xl border border-line bg-white p-6 text-center">
@@ -56,6 +57,11 @@ export function AdminLayout() {
             <span className="rounded-full bg-sand-100 px-2 py-0.5 text-[10px] font-medium text-ink-muted">
               {t('admin.badge')}
             </span>
+            {readOnly ? (
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-medium text-accent-ink">
+                {t('admin.readOnly.badge')}
+              </span>
+            ) : null}
           </Link>
 
           <div className="flex items-center gap-1 lg:hidden">
@@ -102,6 +108,11 @@ export function AdminLayout() {
       </aside>
 
       <main className="min-w-0 flex-1">
+        {readOnly ? (
+          <p className="border-b border-line bg-white px-5 py-2.5 text-[12px] leading-5 text-ink-muted lg:px-8">
+            {t('admin.readOnly.note')}
+          </p>
+        ) : null}
         <Outlet />
       </main>
     </div>

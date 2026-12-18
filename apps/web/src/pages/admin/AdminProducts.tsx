@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Plus } from 'lucide-react';
 import { useI18n } from '../../lib/i18n';
-import { useAdminProducts } from '../../lib/admin';
+import { useAdminProducts, useCanWriteAdmin } from '../../lib/admin';
 import { AdminHeader } from './AdminLayout';
 import { assetUrl } from '../../lib/api';
 import { Button, Pagination, Skeleton, cx } from '../../components/ui';
@@ -22,6 +22,8 @@ export function AdminProducts() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
+  const canWrite = useCanWriteAdmin();
+
   const products = useAdminProducts({
     status: (status || undefined) as 'ACTIVE' | 'DRAFT' | 'ARCHIVED' | undefined,
     q: search || undefined,
@@ -35,10 +37,12 @@ export function AdminProducts() {
         title={t('admin.products.title')}
         description={t('admin.products.body')}
         action={
-          <Link to="/admin/products/new" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-[12.5px] font-medium text-white transition hover:bg-accent-ink">
-            <Plus size={14} />
-            {t('admin.products.addProduct')}
-          </Link>
+          canWrite ? (
+            <Link to="/admin/products/new" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-[12.5px] font-medium text-white transition hover:bg-accent-ink">
+              <Plus size={14} />
+              {t('admin.products.addProduct')}
+            </Link>
+          ) : undefined
         }
       />
 

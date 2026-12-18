@@ -19,6 +19,10 @@ datasource db {
 enum Role {
   CUSTOMER
   ADMIN
+  /// Reads the whole admin surface and changes nothing. This is the account the
+  /// public README documents, so a visitor cannot leave the demo in a different
+  /// state than the one the next visitor finds.
+  REVIEWER
 }
 
 enum AccountState {

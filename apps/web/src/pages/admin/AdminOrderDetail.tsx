@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useI18n } from '../../lib/i18n';
-import { useAdminOrder, useSetOrderStatus, nextStatuses } from '../../lib/admin';
+import { useAdminOrder, useSetOrderStatus, nextStatuses, useCanWriteAdmin } from '../../lib/admin';
 import { AdminHeader } from './AdminLayout';
 import { StatusChip } from './AdminDashboard';
 import { useToast } from '../../lib/toast';
@@ -15,6 +15,7 @@ export function AdminOrderDetail() {
   const toast = useToast();
   const order = useAdminOrder(orderId);
   const setStatus = useSetOrderStatus();
+  const canWrite = useCanWriteAdmin();
 
   if (order.isLoading) {
     return (
@@ -33,8 +34,8 @@ export function AdminOrderDetail() {
   }
 
   const item = order.data;
-  const next = nextStatuses(item.status);
-  const canCancel = ['PENDING', 'CONFIRMED', 'PROCESSING'].includes(item.status);
+  const next = canWrite ? nextStatuses(item.status) : [];
+  const canCancel = canWrite && ['PENDING', 'CONFIRMED', 'PROCESSING'].includes(item.status);
 
   function move(status: string) {
     setStatus.mutate(
@@ -135,7 +136,9 @@ export function AdminOrderDetail() {
                 </Button>
               ) : null}
               {next.length === 0 && !canCancel ? (
-                <p className="text-[12px] text-ink-faint">{t('admin.orders.noActions')}</p>
+                <p className="text-[12px] text-ink-faint">
+                  {canWrite ? t('admin.orders.noActions') : t('admin.readOnly.note')}
+                </p>
               ) : null}
             </div>
           </section>

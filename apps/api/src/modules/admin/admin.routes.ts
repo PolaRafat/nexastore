@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { RequestHandler } from 'express';
-import { authorize } from '../../middleware/authorize.js';
+import { authorize, authorizeWrite } from '../../middleware/authorize.js';
 import type { ProductsService } from '../catalog/products.service.js';
 import type { CategoriesService } from '../catalog/categories.service.js';
 import type { BrandsService } from '../catalog/brands.service.js';
@@ -17,9 +17,10 @@ import type { AdminProductsService } from './admin-products.service.js';
 import type { createImageUpload } from './image-upload.js';
 
 /**
- * Every admin route is behind the same two checks, applied once here rather than
- * repeated per route: a valid access token, then the ADMIN role. A route added
- * under this router cannot forget them.
+ * Every admin route is behind the same checks, applied once here rather than
+ * repeated per route: a valid access token, then a role that may read the panel,
+ * then, for anything that is not a read, the ADMIN role. A route added under
+ * this router cannot forget them.
  */
 export function createAdminRouter(deps: {
   authenticate: RequestHandler;
@@ -34,7 +35,7 @@ export function createAdminRouter(deps: {
 }): Router {
   const router = Router();
 
-  router.use(deps.authenticate, authorize('ADMIN'));
+  router.use(deps.authenticate, authorize('ADMIN', 'REVIEWER'), authorizeWrite('ADMIN'));
 
   router.use('/categories', createAdminCategoriesRouter({ service: deps.categories }));
   router.use('/coupons', createAdminCouponsRouter({ service: deps.coupons }));

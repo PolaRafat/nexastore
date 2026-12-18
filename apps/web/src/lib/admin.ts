@@ -1,12 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
+import { useAuth } from './auth';
 import type { Brand, Category, Order, OrderSummary, Page, Product, ProductCard } from './types';
 
 /**
  * The admin surface, on top of the endpoints that already exist under
- * /api/v1/admin (products, orders, categories, brands, coupons). Everything
- * here is behind an ADMIN token: the API rejects anyone else with 403.
+ * /api/v1/admin (products, orders, categories, brands, coupons). Reading is open
+ * to an ADMIN and to a REVIEWER; every write is an ADMIN's alone, and the API
+ * rejects the rest with 403 whatever the screen shows.
  */
+
+/**
+ * Whether the signed-in account may change anything. A REVIEWER opens the panel
+ * to look, so the controls it could only fail to use are hidden or disabled.
+ */
+export function useCanWriteAdmin(): boolean {
+  const { user } = useAuth();
+  return user?.role === 'ADMIN';
+}
 export type AdminProductFilters = {
   q?: string;
   status?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';

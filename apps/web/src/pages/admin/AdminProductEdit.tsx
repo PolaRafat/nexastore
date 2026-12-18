@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useI18n } from '../../lib/i18n';
-import { useAdminBrands, useAdminCategories, useAdminProduct, useAdjustStock, useUpdateProduct, useUpdateVariant } from '../../lib/admin';
+import { useAdminBrands, useAdminCategories, useAdminProduct, useAdjustStock, useUpdateProduct, useUpdateVariant, useCanWriteAdmin } from '../../lib/admin';
 import { AdminHeader } from './AdminLayout';
 import { useToast } from '../../lib/toast';
 import { assetUrl } from '../../lib/api';
@@ -20,6 +20,7 @@ export function AdminProductEdit() {
   const updateProduct = useUpdateProduct(productId ?? '');
   const updateVariant = useUpdateVariant(productId ?? '');
   const adjustStock = useAdjustStock(productId ?? '');
+  const canWrite = useCanWriteAdmin();
 
   const [form, setForm] = useState({ name: '', description: '', categoryId: '', brandId: '', status: 'DRAFT', isFeatured: false });
   const [prices, setPrices] = useState<Record<string, { price: string; salePrice: string }>>({});
@@ -98,7 +99,9 @@ export function AdminProductEdit() {
         }
       />
 
-      <div className="grid gap-4 px-5 py-6 lg:grid-cols-[1.35fr_1fr] lg:px-8">
+      {/* A reviewer reads this screen; a disabled fieldset turns off every input
+          and button inside it in one place, and the API refuses the writes anyway. */}
+      <fieldset disabled={!canWrite} className="grid gap-4 px-5 py-6 lg:grid-cols-[1.35fr_1fr] lg:px-8">
         <section className="rounded-xl border border-line bg-white p-4">
           <h2 className="text-[13px] font-semibold">{t('admin.products.details')}</h2>
 
@@ -263,7 +266,7 @@ export function AdminProductEdit() {
             })}
           </ul>
         </section>
-      </div>
+      </fieldset>
 
       <div className="px-5 pb-8 lg:px-8">
         <section className="rounded-xl border border-line bg-white p-4">

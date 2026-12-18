@@ -790,6 +790,7 @@ async function archiveLegacyCatalog(): Promise<void> {
 async function main(): Promise<void> {
   const generatedAdminPassword = randomBytes(9).toString('base64url');
   const generatedCustomerPassword = randomBytes(9).toString('base64url');
+  const reviewerPassword = process.env.SEED_REVIEWER_PASSWORD ?? randomBytes(9).toString('base64url');
   const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? generatedAdminPassword;
   const customerPassword = process.env.SEED_CUSTOMER_PASSWORD ?? generatedCustomerPassword;
 
@@ -800,6 +801,14 @@ async function main(): Promise<void> {
     name: 'مدير المتجر',
     role: Role.ADMIN,
     password: adminPassword,
+  });
+  // The account the public README can document: every admin screen opens, and
+  // every write is refused by the API. Its password is meant to be public.
+  await upsertUser({
+    email: 'reviewer@nexastore.local',
+    name: 'مراجع تجريبي',
+    role: Role.REVIEWER,
+    password: reviewerPassword,
   });
   await upsertUser({
     email: 'customer@nexastore.local',
@@ -843,6 +852,7 @@ async function main(): Promise<void> {
 
   console.log('Done.');
   console.log('  admin@nexastore.local    ' + (process.env.SEED_ADMIN_PASSWORD ? '(SEED_ADMIN_PASSWORD)' : adminPassword));
+  console.log('  reviewer@nexastore.local ' + (process.env.SEED_REVIEWER_PASSWORD ? '(SEED_REVIEWER_PASSWORD)' : reviewerPassword));
   console.log('  customer@nexastore.local ' + (process.env.SEED_CUSTOMER_PASSWORD ? '(SEED_CUSTOMER_PASSWORD)' : customerPassword));
   console.log('  The passwords above are shown once, and only for accounts created by this run.');
   console.log(`  legacy slugs kept archived: ${legacySlugs.join(', ')}`);

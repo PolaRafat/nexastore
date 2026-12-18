@@ -126,7 +126,7 @@ export type User = {
   email: string;
   name: string;
   phone: string | null;
-  role: 'CUSTOMER' | 'ADMIN';
+  role: 'CUSTOMER' | 'ADMIN' | 'REVIEWER';
   status: string;
   emailVerifiedAt: string | null;
   createdAt: string;
