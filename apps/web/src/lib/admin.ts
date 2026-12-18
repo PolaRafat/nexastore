@@ -156,3 +156,134 @@ export function nextStatuses(status: string): string[] {
   if (index === -1) return [];
   return [];
 }
+
+export type NewProductInput = {
+  name: string;
+  description: string;
+  sku: string;
+  categoryId: string;
+  brandId: string;
+  status: 'DRAFT' | 'ACTIVE';
+  isFeatured: boolean;
+  options: Array<{ name: string; values: string[] }>;
+  variants: Array<{ sku: string; price: number; salePrice: number | null; stockOnHand: number; optionValues: Record<string, string> }>;
+};
+
+export function useCreateProduct() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: NewProductInput) => (await api.post<{ product: Product }>('/admin/products', input)).data.product,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
+    },
+  });
+}
+
+export type Coupon = {
+  id: string;
+  code: string;
+  kind: 'PERCENT' | 'FIXED';
+  percentBps: number | null;
+  fixedAmount: string | null;
+  minSubtotal: string;
+  maxDiscount: string | null;
+  perUserLimit: number | null;
+  globalLimit: number | null;
+  isActive: boolean;
+  usedCount?: number;
+};
+
+export function useAdminCoupons() {
+  return useQuery({
+    queryKey: ['admin', 'coupons'],
+    queryFn: async () => (await api.get<{ items: Coupon[] }>('/admin/coupons')).data.items,
+  });
+}
+
+export function useCreateCoupon() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Record<string, unknown>) => (await api.post('/admin/coupons', input)).data,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'coupons'] });
+    },
+  });
+}
+
+export function useDeleteCoupon() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await api.delete(`/admin/coupons/${id}`);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'coupons'] });
+    },
+  });
+}
+
+export function useCreateCategory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { name: string; description?: string }) => (await api.post('/admin/categories', input)).data,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'categories'] });
+      void queryClient.invalidateQueries({ queryKey: ['categories'] });
+    },
+  });
+}
+
+export function useDeleteCategory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await api.delete(`/admin/categories/${id}`);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'categories'] });
+      void queryClient.invalidateQueries({ queryKey: ['categories'] });
+    },
+  });
+}
+
+export function useCreateBrand() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { name: string }) => (await api.post('/admin/brands', input)).data,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'brands'] });
+      void queryClient.invalidateQueries({ queryKey: ['brands'] });
+    },
+  });
+}
+
+export function useDeleteBrand() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await api.delete(`/admin/brands/${id}`);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'brands'] });
+      void queryClient.invalidateQueries({ queryKey: ['brands'] });
+    },
+  });
+}
+
+export type AdminReview = {
+  id: string;
+  rating: number;
+  body: string;
+  state: string;
+  author: string;
+  createdAt: string;
+  product?: { name: string; slug: string };
+};
+
+export function useAdminReviews(state?: string) {
+  return useQuery({
+    queryKey: ['admin', 'reviews', state ?? 'all'],
+    queryFn: async () =>
+      (await api.get<{ items: AdminReview[] }>('/admin/reviews', { params: state ? { state } : {} })).data.items,
+  });
+}

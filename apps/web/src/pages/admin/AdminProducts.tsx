@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
 import { useI18n } from '../../lib/i18n';
 import { useAdminProducts } from '../../lib/admin';
 import { AdminHeader } from './AdminLayout';
@@ -31,7 +31,16 @@ export function AdminProducts() {
 
   return (
     <div>
-      <AdminHeader title={t('admin.products.title')} description={t('admin.products.body')} />
+      <AdminHeader
+        title={t('admin.products.title')}
+        description={t('admin.products.body')}
+        action={
+          <Link to="/admin/products/new" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-[12.5px] font-medium text-white transition hover:bg-accent-ink">
+            <Plus size={14} />
+            {t('admin.products.addProduct')}
+          </Link>
+        }
+      />
 
       <div className="px-5 py-6 lg:px-8">
         <div className="flex flex-wrap items-center gap-2">

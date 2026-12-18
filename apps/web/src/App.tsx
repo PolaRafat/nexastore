@@ -17,6 +17,8 @@ import { AdminOrders } from './pages/admin/AdminOrders';
 import { AdminOrderDetail } from './pages/admin/AdminOrderDetail';
 import { AdminProducts } from './pages/admin/AdminProducts';
 import { AdminProductEdit } from './pages/admin/AdminProductEdit';
+import { AdminProductNew } from './pages/admin/AdminProductNew';
+import { AdminCatalog, AdminCoupons, AdminReviews } from './pages/admin/AdminCatalog';
 
 export function App() {
   return (
@@ -27,7 +29,11 @@ export function App() {
         <Route path="orders" element={<AdminOrders />} />
         <Route path="orders/:orderId" element={<AdminOrderDetail />} />
         <Route path="products" element={<AdminProducts />} />
+        <Route path="products/new" element={<AdminProductNew />} />
         <Route path="products/:productId" element={<AdminProductEdit />} />
+        <Route path="catalog" element={<AdminCatalog />} />
+        <Route path="coupons" element={<AdminCoupons />} />
+        <Route path="reviews" element={<AdminReviews />} />
       </Route>
 
       <Route element={<AppShell />}>

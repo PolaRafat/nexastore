@@ -1,5 +1,5 @@
 import { NavLink, Outlet, Link } from 'react-router-dom';
-import { BarChart3, ExternalLink, Package, ShoppingBag, Store } from 'lucide-react';
+import { BarChart3, ExternalLink, Package, ShoppingBag, Store, Tags, Ticket, Star } from 'lucide-react';
 import { useI18n } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { LinkButton, Skeleton, cx } from '../../components/ui';
@@ -41,6 +41,9 @@ export function AdminLayout() {
     { to: '/admin', label: t('admin.nav.overview'), icon: <BarChart3 size={17} />, end: true },
     { to: '/admin/orders', label: t('admin.nav.orders'), icon: <ShoppingBag size={17} /> },
     { to: '/admin/products', label: t('admin.nav.products'), icon: <Package size={17} /> },
+    { to: '/admin/catalog', label: t('admin.nav.catalog'), icon: <Tags size={17} /> },
+    { to: '/admin/coupons', label: t('admin.nav.coupons'), icon: <Ticket size={17} /> },
+    { to: '/admin/reviews', label: t('admin.nav.reviews'), icon: <Star size={17} /> },
   ];
 
   return (
