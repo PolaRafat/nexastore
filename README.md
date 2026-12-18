@@ -77,7 +77,7 @@ npm run dev            # http://localhost:4000/health/ready
 
 ```bash
 curl 'http://localhost:4000/api/v1/products?sort=price_asc&limit=5'
-curl 'http://localhost:4000/api/v1/products?q=هودى'      # يلاقي «هودي» برضه
+curl 'http://localhost:4000/api/v1/products?q=سماعه'     # يلاقي «سماعة» برضه
 curl 'http://localhost:4000/api/v1/products/basic-cotton-tee'
 curl 'http://localhost:4000/api/v1/products/basic-cotton-tee/reviews'
 curl -c jar -X POST 'http://localhost:4000/api/v1/cart/items' \
