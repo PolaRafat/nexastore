@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import jwt, { type JwtPayload } from 'jsonwebtoken';
 import { z } from 'zod';
-import type { Role } from '@prisma/client';
+import { Role } from '@prisma/client';
 import type { Config } from '../../config/env.js';
 import { AppError } from '../../shared/errors/app-error.js';
 import { ERROR_CODES } from '../../shared/errors/error-codes.js';
@@ -11,7 +11,9 @@ const AUDIENCE = 'nexastore-clients';
 
 const accessTokenClaimsSchema = z.object({
   sub: z.string().uuid(),
-  role: z.enum(['CUSTOMER', 'ADMIN']),
+  // Every role the database knows, so a token for a new one is not rejected
+  // here before the route's own check ever runs.
+  role: z.nativeEnum(Role),
   sid: z.string().uuid(),
 });
 
