@@ -700,7 +700,12 @@ async function upsertDemoOrder(order: DemoOrder): Promise<void> {
         })),
       },
       statusEvents: {
-        create: [{ toStatus: 'DELIVERED', createdAt: new Date(placedAt.getTime() + 2 * 24 * 60 * 60 * 1000) }],
+        create: [
+          { toStatus: 'CONFIRMED', fromStatus: 'PENDING', createdAt: new Date(placedAt.getTime() + 2 * 60 * 60 * 1000) },
+          { toStatus: 'PROCESSING', fromStatus: 'CONFIRMED', createdAt: new Date(placedAt.getTime() + 20 * 60 * 60 * 1000) },
+          { toStatus: 'SHIPPED', fromStatus: 'PROCESSING', createdAt: new Date(placedAt.getTime() + 30 * 60 * 60 * 1000) },
+          { toStatus: 'DELIVERED', fromStatus: 'SHIPPED', createdAt: new Date(placedAt.getTime() + 2 * 24 * 60 * 60 * 1000) },
+        ],
       },
     },
     include: { items: true },
@@ -709,7 +714,6 @@ async function upsertDemoOrder(order: DemoOrder): Promise<void> {
   for (const item of created.items) {
     const line = lines.find((candidate) => candidate.variant.id === item.variantId);
     if (!line) continue;
-
     await prisma.product.update({
       where: { id: item.productId },
       data: { unitsSold: { increment: item.quantity } },
@@ -734,6 +738,20 @@ async function upsertDemoOrder(order: DemoOrder): Promise<void> {
       },
     });
   }
+
+  // A delivered cash order is a paid one: the courier collected it, so the demo
+  // data records the payment the admin panel reads.
+  await prisma.payment.create({
+    data: {
+      orderId: created.id,
+      provider: created.paymentMethod,
+      state: 'PAID',
+      attempt: 1,
+      amount: created.total,
+      currency: created.currency,
+      settledAt: new Date(placedAt.getTime() + 2 * 24 * 60 * 60 * 1000),
+    },
+  });
 
   console.log(`  demo order ${created.number} for ${customer.email}: ${lines.length} lines`);
 }
