@@ -9,7 +9,7 @@ import { formatDate, formatMoney } from '../../lib/money';
 /** Numbers come from the API, never from arithmetic over a page of results. */
 export function AdminDashboard() {
   const { t, locale } = useI18n();
-  const products = useAdminProducts({ limit: 100, status: 'ACTIVE' });
+  const products = useAdminProducts({ limit: 50, status: 'ACTIVE' });
   const orders = useAdminOrders({ page: 1 });
 
   const orderRows = orders.data?.items ?? [];
